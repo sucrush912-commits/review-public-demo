@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>To-do 总表</title>
+  <style>
+    :root {
+      --bg: #f5f2ea;
+      --paper: #fffdf8;
+      --panel: #fbf7ee;
+      --line: #d9cdbb;
+      --line-strong: #b8aa94;
+      --ink: #24211c;
+      --muted: #6b6255;
+      --accent: #2f6f69;
+      --accent-ink: #16413d;
+      --amber: #b36b2c;
+      --danger: #a8473d;
+      --ok: #2f7d5b;
+      --shadow: 0 14px 34px rgba(52, 43, 31, 0.10);
+      --focus: 0 0 0 3px rgba(47, 111, 105, 0.20);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(47, 111, 105, 0.04) 1px, transparent 1px),
+        linear-gradient(180deg, #f8f5ee 0%, #efe8dc 100%);
+      background-size: 28px 28px, auto;
+    }
+    .todo-hub {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 18px 52px;
+    }
+    .todo-hub__hero,
+    .todo-hub__panel {
+      background: rgba(255, 253, 248, 0.96);
+      border: 1px solid rgba(184, 170, 148, 0.55);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+    .todo-hub__hero {
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .todo-hub__hero::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 6px;
+      background: linear-gradient(180deg, var(--accent), #d29b4b);
+    }
+    .todo-hub__title {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 3vw, 40px);
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+    .todo-hub__desc {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 760px;
+    }
+    .todo-hub__toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 20px;
+    }
+    .todo-hub__tab,
+    .todo-hub__ghost,
+    .todo-hub__action {
+      border: 1px solid rgba(184, 170, 148, 0.7);
+      border-radius: 10px;
+      background: var(--paper);
+      color: var(--muted);
+      padding: 10px 18px;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease, color 160ms ease;
+    }
+    .todo-hub__tab:hover,
+    .todo-hub__ghost:hover,
+    .todo-hub__action:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+    .todo-hub__tab:focus-visible,
+    .todo-hub__ghost:focus-visible,
+    .todo-hub__action:focus-visible,
+    .todo-hub__check:focus-visible {
+      outline: none;
+      box-shadow: var(--focus);
+    }
+    .todo-hub__tab--active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .todo-hub__toolbar-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-left: auto;
+    }
+    .todo-hub__ghost {
+      color: var(--accent-ink);
+      background: #edf5f2;
+      border-color: rgba(47, 111, 105, 0.28);
+    }
+    .todo-hub__quick-form {
+      display: none;
+      grid-template-columns: minmax(180px, 1fr) 150px minmax(180px, 1fr) auto auto;
+      gap: 10px;
+      align-items: end;
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid rgba(184, 170, 148, 0.55);
+      border-radius: 12px;
+      background: rgba(255, 253, 248, 0.92);
+    }
+    .todo-hub__quick-form.is-open { display: grid; }
+    .todo-hub__field label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .todo-hub__field input {
+      width: 100%;
+      border: 1px solid rgba(184, 170, 148, 0.72);
+      border-radius: 10px;
+      background: #fffefa;
+      padding: 10px 12px;
+      font: inherit;
+      color: var(--ink);
+    }
+    .todo-hub__field input:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: var(--focus);
+    }
+    .todo-hub__summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .todo-hub__stat {
+      padding: 16px;
+      border: 1px solid rgba(184, 170, 148, 0.54);
+      border-radius: 12px;
+      background: linear-gradient(180deg, #fffdf8, #f7f1e8);
+    }
+    .todo-hub__stat-label {
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .todo-hub__stat-value {
+      font-size: clamp(22px, 2.2vw, 30px);
+      font-weight: 800;
+      color: var(--accent-ink);
+    }
+    .todo-hub__panel {
+      margin-top: 18px;
+      padding: 22px;
+    }
+    .todo-hub__panel-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+    }
+    .todo-hub__panel-note {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    .todo-hub__list {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .todo-hub__empty {
+      padding: 18px 16px;
+      border: 1px dashed rgba(184, 170, 148, 0.8);
+      border-radius: 12px;
+      background: #fbf7ee;
+      color: var(--muted);
+    }
+    .todo-hub__row {
+      position: relative;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 16px;
+      border: 1px solid rgba(184, 170, 148, 0.62);
+      border-left: 5px solid var(--accent);
+      border-radius: 12px;
+      background: var(--paper);
+      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+    }
+    .todo-hub__row:hover {
+      transform: translateY(-1px);
+      border-color: rgba(47, 111, 105, 0.42);
+      box-shadow: 0 10px 24px rgba(52, 43, 31, 0.08);
+    }
+    .todo-hub__name {
+      font-size: 17px;
+      font-weight: 750;
+      line-height: 1.45;
+    }
+    .todo-hub__check {
+      width: 24px;
+      height: 24px;
+      margin: 0;
+      accent-color: var(--ok);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .todo-hub__meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .todo-hub__chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 750;
+      color: var(--muted);
+      border: 1px solid rgba(184, 170, 148, 0.7);
+      background: #fff7ed;
+    }
+    .todo-hub__chip--all { color: #575045; background: #f3eee5; }
+    .todo-hub__chip--week { color: #16413d; background: #edf5f2; border-color: rgba(47, 111, 105, 0.22); }
+    .todo-hub__chip--month { color: #7a4315; background: #fff0df; border-color: rgba(179, 107, 44, 0.25); }
+    .todo-hub__actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .todo-hub__action {
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    .todo-hub__action--complete {
+      color: #2f7d5b;
+      border-color: rgba(95, 157, 124, 0.55);
+      background: #f3fbf6;
+    }
+    .todo-hub__action--delete {
+      color: var(--danger);
+      border-color: rgba(168, 71, 61, 0.34);
+      background: #fff7f4;
+    }
+    .todo-hub__completed {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(184, 170, 148, 0.5);
+    }
+    .todo-hub__completed-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .todo-hub__completed-title h3 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--accent-ink);
+    }
+    .todo-hub__completed-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      background: #f3fbf6;
+      color: #2f7d5b;
+      border: 1px solid rgba(95, 157, 124, 0.45);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .todo-hub__row--completed {
+      opacity: 0.82;
+      background: #f7f6f1;
+      border-left-color: #8fa99c;
+    }
+    .todo-hub__row--completed .todo-hub__name {
+      text-decoration: line-through;
+      text-decoration-thickness: 1.5px;
+      color: #6f6457;
+    }
+    @media (max-width: 900px) {
+      .todo-hub__summary { grid-template-columns: 1fr; }
+      .todo-hub__row { grid-template-columns: auto 1fr; }
+      .todo-hub__toolbar-actions {
+        width: 100%;
+        margin-left: 0;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+      }
+      .todo-hub__actions { justify-content: flex-start; }
+      .todo-hub__hero,
+      .todo-hub__panel { padding: 18px; }
+      .todo-hub__actions { grid-column: 2; }
+      .todo-hub__quick-form { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="todo-hub">
+    <section class="todo-hub__hero">
+      <h1 class="todo-hub__title">To-do 总表</h1>
+      <p class="todo-hub__desc">
+        这里只同步苹果提醒事项中<strong>所有带明确日期</strong>的未完成任务。
+        `全部` 看所有带日期任务，`本周` 看本周到期任务，`本月` 看本月到期任务。
+      </p>
+      <div class="todo-hub__toolbar">
+        <button class="todo-hub__tab todo-hub__tab--active" data-scope="all">全部</button>
+        <button class="todo-hub__tab" data-scope="week">本周</button>
+        <button class="todo-hub__tab" data-scope="month">本月</button>
+        <div class="todo-hub__toolbar-actions">
+          <button class="todo-hub__ghost" id="todo-hub-new-toggle">新建 Todo</button>
+          <button class="todo-hub__ghost" id="todo-hub-refresh">刷新同步</button>
+        </div>
+      </div>
+      <form class="todo-hub__quick-form" id="todo-hub-new-form">
+        <div class="todo-hub__field">
+          <label for="todo-hub-new-name">事项名称</label>
+          <input id="todo-hub-new-name" type="text" placeholder="写一个明确的 Todo">
+        </div>
+        <div class="todo-hub__field">
+          <label for="todo-hub-new-date">截止日期</label>
+          <input id="todo-hub-new-date" type="date">
+        </div>
+        <div class="todo-hub__field">
+          <label for="todo-hub-new-note">备注信息</label>
+          <input id="todo-hub-new-note" type="text" placeholder="可选">
+        </div>
+        <button class="todo-hub__action todo-hub__action--complete" type="submit">保存</button>
+        <button class="todo-hub__action" id="todo-hub-new-cancel" type="button">取消</button>
+      </form>
+      <div class="todo-hub__summary">
+        <div class="todo-hub__stat">
+          <div class="todo-hub__stat-label">当前视图任务数</div>
+          <div class="todo-hub__stat-value" id="todo-hub-stat-total">0</div>
+        </div>
+        <div class="todo-hub__stat">
+          <div class="todo-hub__stat-label">日期范围</div>
+          <div class="todo-hub__stat-value" id="todo-hub-stat-range">全部日期</div>
+        </div>
+        <div class="todo-hub__stat">
+          <div class="todo-hub__stat-label">当前视图</div>
+          <div class="todo-hub__stat-value" id="todo-hub-stat-label" style="font-size:20px;">全部</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="todo-hub__panel">
+          <h2 class="todo-hub__panel-title" id="todo-hub-panel-title">全部 To-do（提醒事项）</h2>
+          <p class="todo-hub__panel-note" id="todo-hub-panel-note">
+            这里只显示苹果提醒事项里带日期的未完成任务。你可以直接在这里完成、删除，或点击刷新重新拉取手机侧状态。
+          </p>
+      <div id="todo-hub-list" class="todo-hub__list"></div>
+    </section>
+  </div>
+
+  <script src="./review_public_demo_data.js"></script>
+  <script>
+    const reviewPublicDemo = window.ReviewPublicDemo || { active: false };
+    const isPublicDemo = Boolean(reviewPublicDemo.active);
+    const todoHubState = { scope: "all", data: { all: [], week: [], month: [] }, completed: { all: [], week: [], month: [] } };
+
+    const TODO_HUB_CONFIG = {
+      all: {
+        title: "全部 To-do（提醒事项）",
+        note: "显示提醒事项中所有带明确日期的未完成任务，不包含无日期任务。",
+        label: "全部",
+        range: "全部日期"
+      },
+      week: {
+        title: "本周 To-do",
+        note: "只显示提醒事项中，日期落在本周内的未完成任务。",
+        label: "本周",
+        range: "本周范围"
+      },
+      month: {
+        title: "本月 To-do",
+        note: "只显示提醒事项中，日期落在本月内的未完成任务。",
+        label: "本月",
+        range: "本月范围"
+      }
+    };
+
+    const listEl = document.getElementById("todo-hub-list");
+    const statTotalEl = document.getElementById("todo-hub-stat-total");
+    const statRangeEl = document.getElementById("todo-hub-stat-range");
+    const statLabelEl = document.getElementById("todo-hub-stat-label");
+    const panelTitleEl = document.getElementById("todo-hub-panel-title");
+    const panelNoteEl = document.getElementById("todo-hub-panel-note");
+    const newFormEl = document.getElementById("todo-hub-new-form");
+    const newNameEl = document.getElementById("todo-hub-new-name");
+    const newDateEl = document.getElementById("todo-hub-new-date");
+    const newNoteEl = document.getElementById("todo-hub-new-note");
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function bucketClass(bucket) {
+      if (bucket === "week") return "todo-hub__chip todo-hub__chip--week";
+      if (bucket === "month") return "todo-hub__chip todo-hub__chip--month";
+      return "todo-hub__chip todo-hub__chip--all";
+    }
+
+    function bucketLabel(bucket) {
+      if (bucket === "week") return "本周";
+      if (bucket === "month") return "本月";
+      return "全部";
+    }
+
+    function renderRow(item, completed = false) {
+      const readonly = isPublicDemo || completed;
+      const metaParts = [];
+      if (item.source) metaParts.push(`<span>${escapeHtml(item.source)}</span>`);
+      if (item.dueDate) metaParts.push(`<span>日期：${escapeHtml(item.dueDate)}</span>`);
+      if (completed && item.completionDate) metaParts.push(`<span>完成：${escapeHtml(item.completionDate)}</span>`);
+      if (item.note) metaParts.push(`<span>${escapeHtml(item.note)}</span>`);
+
+      return `
+        <article class="todo-hub__row ${completed ? "todo-hub__row--completed" : ""}">
+          <input class="todo-hub__check" type="checkbox" ${completed ? "checked" : ""} data-action="${readonly ? "noop" : "complete-reminder"}" data-id="${escapeHtml(item.id || "")}" data-list-name="${escapeHtml(item.listName || "")}" data-name="${escapeHtml(item.name)}" data-raw-name="${escapeHtml(item.rawName || item.name)}" ${readonly ? "disabled" : ""} />
+          <div>
+            <div class="todo-hub__name">${escapeHtml(item.name)}</div>
+            <div class="todo-hub__meta">
+              ${metaParts.join("")}
+            </div>
+          </div>
+          <div class="todo-hub__actions">
+            <span class="${bucketClass(item.bucket)}">${bucketLabel(item.bucket)}</span>
+            ${readonly ? "" : `<button class="todo-hub__action todo-hub__action--delete" data-action="delete-reminder" data-id="${escapeHtml(item.id || "")}" data-list-name="${escapeHtml(item.listName || "")}" data-name="${escapeHtml(item.name)}" data-raw-name="${escapeHtml(item.rawName || item.name)}">删除 / 不要了</button>`}
+          </div>
+        </article>
+      `;
+    }
+
+    function sortCompletedItems(items) {
+      return [...items].sort((a, b) => {
+        const dateCompare = String(b.dueDate || "").localeCompare(String(a.dueDate || ""));
+        if (dateCompare !== 0) return dateCompare;
+        return String(a.name || "").localeCompare(String(b.name || ""), "zh-Hans-CN");
+      });
+    }
+
+    function render() {
+      document.querySelectorAll(".todo-hub__tab").forEach((button) => {
+        button.classList.toggle("todo-hub__tab--active", button.dataset.scope === todoHubState.scope);
+      });
+      const scope = todoHubState.scope;
+      const config = TODO_HUB_CONFIG[scope];
+      const items = todoHubState.data[scope] || [];
+      const completedItems = sortCompletedItems(todoHubState.completed[scope] || []);
+
+      panelTitleEl.textContent = config.title;
+      panelNoteEl.textContent = isPublicDemo
+        ? `${config.note} 当前是展示模式，只展示结构与示例数据，不会改动任何真实提醒事项。`
+        : config.note;
+      statLabelEl.textContent = config.label;
+      statRangeEl.textContent = config.range;
+      statTotalEl.textContent = String(items.length);
+
+      const activeHtml = items.length
+        ? items.map((item) => renderRow(item, false)).join("")
+        : `<div class="todo-hub__empty">当前这一层没有带日期的提醒事项。</div>`;
+
+      const completedHtml = completedItems.length
+        ? `
+          <section class="todo-hub__completed">
+            <div class="todo-hub__completed-title">
+              <h3>已完成</h3>
+              <span class="todo-hub__completed-badge">${completedItems.length}</span>
+            </div>
+            <div class="todo-hub__list" data-role="completed-list">
+              ${completedItems.map((item) => renderRow(item, true)).join("")}
+            </div>
+          </section>
+        `
+        : "";
+
+      listEl.innerHTML = `${activeHtml}${completedHtml}`;
+    }
+
+    function normalizeScopeData(result) {
+      if (result.data && result.data[todoHubState.scope]) {
+        todoHubState.data[todoHubState.scope] = result.data[todoHubState.scope];
+      }
+      if (result.data && result.data.completed && result.data.completed[todoHubState.scope]) {
+        todoHubState.completed[todoHubState.scope] = result.data.completed[todoHubState.scope];
+      } else if (result.completed && result.completed[todoHubState.scope]) {
+        todoHubState.completed[todoHubState.scope] = result.completed[todoHubState.scope];
+      }
+    }
+
+    function currentLocalDay() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    async function loadTodoHub() {
+      const response = await fetch(`/api/todo-hub?date=${encodeURIComponent(currentLocalDay())}&scope=${encodeURIComponent(todoHubState.scope)}`);
+      const result = await response.json();
+      normalizeScopeData(result);
+      render();
+    }
+
+    function setNewFormOpen(open) {
+      newFormEl.classList.toggle("is-open", open);
+      if (open) {
+        newDateEl.value = newDateEl.value || currentLocalDay();
+        newNameEl.focus();
+      }
+    }
+
+    function ensureCompletedSection() {
+      let section = listEl.querySelector('.todo-hub__completed');
+      if (section) {
+        const existingList = section.querySelector('.todo-hub__list');
+        if (existingList && !existingList.dataset.role) existingList.dataset.role = 'completed-list';
+        if (!section.querySelector('[data-role="completed-list"]')) {
+          const list = document.createElement('div');
+          list.className = 'todo-hub__list';
+          list.dataset.role = 'completed-list';
+          section.appendChild(list);
+        }
+        return section;
+      }
+      section = document.createElement('section');
+      section.className = 'todo-hub__completed';
+      section.innerHTML = `
+        <div class="todo-hub__completed-title">
+          <h3>已完成</h3>
+          <span class="todo-hub__completed-badge">0</span>
+        </div>
+        <div class="todo-hub__list" data-role="completed-list"></div>
+      `;
+      listEl.appendChild(section);
+      return section;
+    }
+
+    function bumpCompletedCount(section, delta = 1) {
+      const badge = section.querySelector('.todo-hub__completed-badge');
+      const current = Number(badge?.textContent || 0);
+      if (badge) badge.textContent = String(Math.max(0, current + delta));
+    }
+
+    function rowDueDate(rowEl) {
+      const metaText = rowEl.querySelector('.todo-hub__meta')?.textContent || "";
+      return metaText.match(/日期：(\d{4}-\d{2}-\d{2})/)?.[1] || "";
+    }
+
+    function insertCompletedRowSorted(completedList, rowEl) {
+      const nextDueDate = rowDueDate(rowEl);
+      const rows = [...completedList.querySelectorAll('.todo-hub__row--completed')];
+      const beforeRow = rows.find((existingRow) => rowDueDate(existingRow) < nextDueDate);
+      completedList.insertBefore(rowEl, beforeRow || null);
+    }
+
+    async function mutateReminder(endpoint, itemPayload, rowEl = null, mode = 'delete') {
+      if (isPublicDemo) {
+        alert("当前是展示模式：这里只演示界面，不会改动真实提醒事项。");
+        return;
+      }
+      if (rowEl) {
+        rowEl.classList.add('todo-hub__row--mutating');
+        rowEl.querySelectorAll('input,button').forEach((el) => { el.disabled = true; });
+      }
+
+      if (rowEl && mode === 'complete') {
+        const section = ensureCompletedSection();
+        const completedList = section.querySelector('[data-role="completed-list"]');
+        const clone = rowEl.cloneNode(true);
+        clone.classList.remove('todo-hub__row--mutating');
+        clone.classList.add('todo-hub__row--completed');
+        const checkbox = clone.querySelector('.todo-hub__check');
+        if (checkbox) { checkbox.checked = true; checkbox.disabled = true; checkbox.dataset.action = 'noop'; }
+        const actions = clone.querySelector('.todo-hub__actions');
+        if (actions) {
+          const btn = actions.querySelector('button');
+          if (btn) btn.remove();
+        }
+        insertCompletedRowSorted(completedList, clone);
+        bumpCompletedCount(section, 1);
+        rowEl.remove();
+      } else if (rowEl && mode === 'delete') {
+        rowEl.remove();
+      }
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(itemPayload)
+      });
+      const result = await response.json();
+      if (!result.ok || result.updated === false) {
+        alert(result.error || "提醒事项同步失败");
+        await loadTodoHub();
+        return;
+      }
+      loadTodoHub();
+    }
+
+    async function createReminder() {
+      if (isPublicDemo) {
+        alert("当前是展示模式：这里只展示新建入口，不会真的创建 Todo。");
+        return;
+      }
+      const name = newNameEl.value.trim();
+      const dueDate = newDateEl.value || currentLocalDay();
+      const note = newNoteEl.value.trim();
+      if (!name) {
+        alert("请先写 Todo 名称");
+        newNameEl.focus();
+        return;
+      }
+      const submitButton = newFormEl.querySelector('button[type="submit"]');
+      if (submitButton) submitButton.disabled = true;
+      const response = await fetch("/api/todo-hub/reminder-create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, dueDate, note })
+      });
+      const result = await response.json();
+      if (submitButton) submitButton.disabled = false;
+      if (!result.ok || result.updated === false) {
+        alert(result.error || "新建 Todo 失败");
+        return;
+      }
+      newNameEl.value = "";
+      newNoteEl.value = "";
+      setNewFormOpen(false);
+      await loadTodoHub();
+    }
+
+    document.addEventListener("click", async (event) => {
+      const target = event.target;
+      if (target.dataset.scope) {
+        todoHubState.scope = target.dataset.scope;
+        await loadTodoHub();
+        return;
+      }
+      if (target.id === "todo-hub-refresh") {
+        await loadTodoHub();
+        return;
+      }
+      if (target.id === "todo-hub-new-toggle") {
+        setNewFormOpen(!newFormEl.classList.contains("is-open"));
+        return;
+      }
+      if (target.id === "todo-hub-new-cancel") {
+        setNewFormOpen(false);
+        return;
+      }
+      if (target.dataset.action === "complete-reminder") {
+        await mutateReminder(
+          "/api/todo-hub/reminder-complete",
+          {
+            id: target.dataset.id || "",
+            listName: target.dataset.listName || "",
+            name: target.dataset.name || "",
+            rawName: target.dataset.rawName || target.dataset.name || ""
+          },
+          target.closest('.todo-hub__row'),
+          'complete'
+        );
+        return;
+      }
+      if (target.dataset.action === "delete-reminder") {
+        await mutateReminder(
+          "/api/todo-hub/reminder-delete",
+          {
+            id: target.dataset.id || "",
+            listName: target.dataset.listName || "",
+            name: target.dataset.name || "",
+            rawName: target.dataset.rawName || target.dataset.name || ""
+          },
+          target.closest('.todo-hub__row'),
+          'delete'
+        );
+      }
+    });
+
+    newFormEl.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      await createReminder();
+    });
+
+    if (isPublicDemo) {
+      const newToggle = document.getElementById("todo-hub-new-toggle");
+      if (newToggle) newToggle.title = "展示版仅供查看";
+    }
+    loadTodoHub();
+  </script>
+</body>
+</html>
