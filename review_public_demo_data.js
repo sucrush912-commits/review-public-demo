@@ -46,6 +46,8 @@
       "发朋友圈",
       "发推特",
       "视频日记",
+      "发布笔记数据统计",
+      "日行一善",
       "12点睡觉",
       "10点前起床",
       "泡脚"
@@ -197,6 +199,7 @@
         { name: "发朋友圈", done: true },
         { name: "发推特", done: false },
         { name: "视频日记", done: true },
+        { name: "发布笔记数据统计", done: true },
         { name: "12点睡觉", done: false },
         { name: "10点前起床", done: true },
         { name: "泡脚", done: false }

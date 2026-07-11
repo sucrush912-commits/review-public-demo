@@ -2,7 +2,11 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#efe8dc">
   <title>一键复盘勾选面板</title>
   <style>
     :root {
@@ -73,6 +77,59 @@
       max-width: 860px;
     }
 
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .hero-meta-card {
+      border: 1px solid rgba(184, 170, 148, 0.55);
+      border-radius: 12px;
+      background: rgba(255, 253, 248, 0.94);
+      padding: 12px 14px;
+      min-height: 88px;
+    }
+
+    .hero-meta-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .hero-meta-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent-ink);
+      line-height: 1.2;
+    }
+
+    .hero-meta-note {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .hero-mobile {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(47, 111, 105, 0.22);
+      background: #edf5f2;
+      color: var(--accent-ink);
+      line-height: 1.65;
+      max-width: 760px;
+      font-size: 14px;
+    }
+
+    .hero-mobile a {
+      color: var(--accent-ink);
+      font-weight: 650;
+      word-break: break-all;
+    }
+
     .view-switch {
       display: inline-flex;
       gap: 8px;
@@ -92,9 +149,6 @@
       gap: 12px;
       flex-wrap: wrap;
       margin-top: 16px;
-      position: sticky;
-      top: 10px;
-      z-index: 20;
     }
 
     .view-tab {
@@ -127,7 +181,8 @@
     }
 
     body[data-active-view="habit"] .grid,
-    body[data-active-view="todo"] .grid {
+    body[data-active-view="todo"] .grid,
+    body[data-active-view="publish"] .grid {
       display: none;
     }
 
@@ -138,7 +193,8 @@
     }
 
     body[data-active-view="habit"] .embedded-panel[data-view-section="habit"],
-    body[data-active-view="todo"] .embedded-panel[data-view-section="todo"] {
+    body[data-active-view="todo"] .embedded-panel[data-view-section="todo"],
+    body[data-active-view="publish"] .embedded-panel[data-view-section="publish"] {
       display: block;
     }
 
@@ -148,6 +204,256 @@
       border: 0;
       border-radius: 12px;
       background: #fffdf9;
+    }
+
+    .publish-week-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .publish-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .publish-kpi {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      padding: 10px 12px;
+    }
+
+    .publish-kpi-label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .publish-kpi-value {
+      margin-top: 4px;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent-ink);
+    }
+
+    .publish-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .publish-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    .publish-table th,
+    .publish-table td {
+      border-bottom: 1px solid #eee6db;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    .publish-table th {
+      background: #fcf8f1;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .publish-gap-ok { color: var(--ok); font-weight: 600; }
+    .publish-gap-miss { color: var(--warn); font-weight: 600; }
+
+    .publish-adjust-input {
+      width: 72px;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      text-align: center;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .publish-missing {
+      margin-top: 12px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 12px;
+      background: var(--panel);
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .publish-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .publish-week-nav {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .publish-layout,
+    .timeline-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .timeline-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .timeline-week-summary {
+      margin-top: 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fcf8f1;
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--ink);
+    }
+
+    .timeline-week-summary h4 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: var(--accent-ink);
+    }
+
+    .timeline-field-hidden {
+      display: none !important;
+    }
+
+    .timeline-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .publish-detail {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      padding: 12px 14px;
+      max-height: 72vh;
+      overflow: auto;
+    }
+
+    .publish-detail h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .publish-day-block {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--line);
+    }
+
+    .publish-day-block:last-child { border-bottom: 0; }
+
+    .publish-day-title {
+      font-weight: 700;
+      color: var(--accent-ink);
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .publish-day-snippet {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      line-height: 1.6;
+    }
+
+    .publish-day-lines {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--ink);
+    }
+
+    .publish-month {
+      margin-top: 18px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+
+    .publish-month-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .publish-month-week {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .publish-month-week summary {
+      cursor: pointer;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      list-style: none;
+    }
+
+    .publish-month-week summary::-webkit-details-marker { display: none; }
+
+    .publish-month-week-body {
+      padding: 0 12px 10px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .publish-kpi-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .publish-rule-banner {
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border: 1px solid rgba(179, 107, 44, 0.35);
+      border-radius: 12px;
+      background: var(--amber-soft);
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--ink);
+    }
+
+    .publish-rule-banner strong {
+      color: var(--amber);
     }
 
     body[data-active-view="review"] [data-view-section="timeline"],
@@ -361,6 +667,71 @@
     .habit-checklist .item {
       min-height: 62px;
     }
+
+    .habit-count-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-left: auto;
+      white-space: nowrap;
+    }
+    .habit-counter {
+      width: 40px;
+      padding: 3px 4px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 13px;
+      text-align: center;
+      background: #fff;
+      color: var(--ink);
+      -moz-appearance: textfield;
+    }
+    .habit-counter::-webkit-inner-spin-button,
+    .habit-counter::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .habit-count-unit {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .habit-stats-bar {
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: var(--accent-soft);
+      border-radius: 12px;
+      font-size: 14px;
+      color: var(--accent-ink);
+      line-height: 1.8;
+    }
+    .habit-stats-bar strong { font-weight: 700; }
+
+    .archived-habits-toggle {
+      margin-top: 12px;
+      padding: 10px 16px;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      background: transparent;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 13px;
+      width: 100%;
+      text-align: left;
+    }
+    .archived-habits-toggle:hover { background: var(--panel); }
+    .archived-habits-body {
+      display: none;
+      margin-top: 8px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+    .archived-habits-body.open { display: block; }
 
     .today-task-grid {
       display: grid;
@@ -1094,6 +1465,42 @@
       margin-bottom: 8px;
     }
 
+    .mobile-sync-bar {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      gap: 8px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(255, 253, 248, 0.96);
+      border-top: 1px solid rgba(184, 170, 148, 0.7);
+      box-shadow: 0 -10px 28px rgba(52, 43, 31, 0.12);
+      backdrop-filter: blur(10px);
+    }
+
+    .mobile-sync-bar .btn {
+      flex: 1;
+      min-height: 46px;
+      font-size: 15px;
+    }
+
+    .mobile-sync-bar .btn-primary {
+      flex: 1.35;
+    }
+
+    .mobile-sync-status {
+      display: none;
+      margin: 0;
+      padding: 0 2px 6px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+      max-height: 2.8em;
+      overflow: hidden;
+    }
+
     @media (max-width: 920px) {
       .grid,
       .two-col,
@@ -1103,18 +1510,85 @@
       .today-task-grid,
       .timer-panel,
       .stats-grid,
+      .publish-kpi-grid,
+      .publish-layout,
       .timeline-editor-item {
         grid-template-columns: 1fr;
       }
+      .publish-layout { display: block; }
       .wrap { padding: 16px 12px 36px; }
       .hero,
       .card { padding: 16px; }
-      .hero-actions { position: static; }
+      .hero-meta { grid-template-columns: 1fr; }
       .view-switch { width: 100%; overflow-x: auto; justify-content: flex-start; }
       .view-tab { white-space: nowrap; }
+      .publish-week-meta { flex-direction: column; align-items: flex-start; }
       .sleep-summary-grid { grid-template-columns: 1fr; }
       .report-summary { grid-template-columns: 1fr; }
       .report-summary-item + .report-summary-item::before { display: none; }
+    }
+
+    @media (max-width: 720px) {
+      body[data-mobile="1"] .wrap {
+        padding: 12px 10px 108px;
+      }
+
+      body[data-mobile="1"] .hero h1 {
+        font-size: 26px;
+      }
+
+      body[data-mobile="1"] .hero > p {
+        display: none;
+      }
+
+      body[data-mobile="1"] .hero-meta {
+        display: none;
+      }
+
+      body[data-mobile="1"] .badge {
+        margin-bottom: 6px;
+      }
+
+      body[data-mobile="1"] .mobile-sync-bar {
+        display: flex;
+        flex-wrap: wrap;
+      }
+
+      body[data-mobile="1"] .mobile-sync-status {
+        display: block;
+        width: 100%;
+      }
+
+      body[data-mobile="1"] .primary-workspace > .controls {
+        display: none;
+      }
+
+      body[data-mobile="1"] input,
+      body[data-mobile="1"] select,
+      body[data-mobile="1"] textarea,
+      body[data-mobile="1"] .btn {
+        font-size: 16px;
+      }
+
+      body[data-mobile="1"] input[type="date"],
+      body[data-mobile="1"] input[type="time"],
+      body[data-mobile="1"] select,
+      body[data-mobile="1"] .btn {
+        min-height: 44px;
+      }
+
+      body[data-mobile="1"] textarea {
+        min-height: 120px;
+      }
+
+      body[data-mobile="1"] .view-tab {
+        min-height: 40px;
+        padding: 8px 12px;
+      }
+
+      body[data-mobile="1"] label {
+        font-size: 13px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1134,7 +1608,13 @@
       <div class="badge">Obsidian 输出</div>
       <div class="badge">苹果日历备注文案</div>
       <h1>一键复盘勾选面板</h1>
-      <p>上方切换两个工作区：复盘面板负责今天事项、明日承接和文字复盘；时间轴面板负责真实时间块、分类和主线统计。</p>
+      <p>上方切换两个工作区：复盘面板负责今天事项、明日承接和文字复盘；时间轴面板负责真实时间块、本周时间分布与精力汇总。</p>
+      <div class="hero-mobile" id="hero-mobile-hint" hidden>
+        <strong>手机晚间复盘（个人版）：</strong>电脑开着面板服务时，同一 Wi‑Fi 用 Safari 打开
+        <a id="hero-mobile-url" href="#" target="_blank" rel="noopener noreferrer"></a>
+        。填完后点底部「同步到 Obsidian」，会直接写入本地日记本。出门不在同一网络时，用「启动手机远程访问」脚本。
+      </div>
+      <div class="hero-meta" id="hero-life-meta"></div>
     </section>
 
     <div class="hero-actions">
@@ -1143,6 +1623,7 @@
         <button class="view-tab" type="button" data-view-target="timeline">时间轴面板</button>
         <button class="view-tab" type="button" data-view-target="habit">习惯追踪日历</button>
         <button class="view-tab" type="button" data-view-target="todo">To-do 总表</button>
+        <button class="view-tab" type="button" data-view-target="publish">本周发布管理</button>
       </nav>
     </div>
 
@@ -1249,20 +1730,31 @@
             <div class="stat-note">今天有明确时间的有效事件数量。</div>
           </div>
           <div class="stat-card" data-view-section="timeline">
-            <div class="stat-label">主线时长</div>
-            <div class="stat-value" id="stat-mainline-time">0h</div>
-            <div class="stat-note">今天落在主线1/2/3上的真实时间总和。</div>
+            <div class="stat-label">今日记录工时</div>
+            <div class="stat-value" id="stat-today-hours">0h</div>
+            <div class="stat-note">今天所有时间块合计（日历 + 手动补录）。</div>
           </div>
           <div class="stat-card" data-view-section="timeline">
-            <div class="stat-label">非主线时长</div>
-            <div class="stat-value" id="stat-nonmainline-time">0h</div>
-            <div class="stat-note">今天不属于当前主线的时间块总和。</div>
+            <div class="stat-label">本周记录工时</div>
+            <div class="stat-value" id="stat-week-hours">0h</div>
+            <div class="stat-note">当前统计周内有效时间块总和。</div>
           </div>
         </div>
 
         <div class="panel-stack">
           <section class="subcard" data-view-section="timeline">
-            <div class="report-shell">
+            <div class="timeline-toolbar">
+              <div class="publish-week-nav">
+                <button class="btn btn-secondary" id="timeline-week-prev" type="button">上一周</button>
+                <span id="timeline-week-range">统计周：加载中…</span>
+                <button class="btn btn-secondary" id="timeline-week-next" type="button">下一周</button>
+                <button class="btn btn-secondary" id="timeline-week-current" type="button">回到本周</button>
+              </div>
+              <button class="btn btn-secondary" id="timeline-week-refresh" type="button">刷新本周报告</button>
+            </div>
+            <div class="timeline-kpi-grid" id="timeline-week-kpi-grid"></div>
+            <div class="timeline-layout">
+              <div class="report-shell">
               <header class="report-head">
                 <p class="report-kicker">Daily Review</p>
                 <h3 class="report-title" id="report-title">一人公司的一天</h3>
@@ -1292,7 +1784,7 @@
                       <label for="timer-status-select">结果状态</label>
                       <select id="timer-status-select"></select>
                     </div>
-                    <div>
+                    <div class="timeline-field-hidden">
                       <label for="timer-mainline">主线归属</label>
                       <select id="timer-mainline"></select>
                     </div>
@@ -1320,9 +1812,25 @@
               </section>
 
               <section class="report-section">
-                <div class="report-section-title">二 时间都花在了哪里</div>
+                <div class="report-section-title">二 今日时间分配</div>
                 <div id="timeline-metric-board" class="report-metrics"></div>
               </section>
+
+              <section class="report-section">
+                <div class="report-section-title">三 本周时间分布</div>
+                <div id="timeline-week-distribution" class="report-metrics"></div>
+              </section>
+
+              <section class="timeline-week-summary" id="timeline-week-summary-board">
+                <h4>本周精力总结</h4>
+                <div id="timeline-week-summary-text">加载中…</div>
+              </section>
+            </div>
+              <aside class="publish-detail timeline-week-detail">
+                <h3>本周工作详情</h3>
+                <p class="tips" style="margin-top:0;">按天汇总：完成事项、成功日记与时间块记录。</p>
+                <div id="timeline-week-detail-board">加载中…</div>
+              </aside>
             </div>
           </section>
 
@@ -1340,15 +1848,18 @@
             <div class="task-board task-board-wide-left">
               <div class="task-column">
                 <h4>习惯勾选</h4>
-                <p>这一列只放每天重复出现的固定动作。</p>
+                <p>这一列只放每天重复出现的固定动作。发公众号：长文/产品文与<strong>生活贴图（养号 2 条/天）</strong>可合并填总数，或在今日事项写「贴图×2」。</p>
                 <div id="habit-list" class="checklist habit-checklist"></div>
+                <div id="habit-stats" class="habit-stats-bar"></div>
+                <button class="archived-habits-toggle" id="archived-habits-toggle" type="button">📁 历史习惯记录（已归档）▸</button>
+                <div class="archived-habits-body" id="archived-habits-body"></div>
                 <div class="controls">
                   <button class="btn btn-secondary" id="habit-reset" type="button">重置习惯</button>
                 </div>
               </div>
               <div class="task-column task-column--compact">
                 <h4>今日事项勾选</h4>
-                <p>这里会优先载入昨天承接下来的事项。你今天主要是勾选、删减和补充。</p>
+                <p>这里只载入昨天复盘里写下的「明日 todo」。昨天未完成项不会自动出现在这里，而是在晚间「明日候选池」里处理。</p>
                 <div class="today-task-grid">
                   <div class="today-task-pane">
                     <h5>生成事项勾选区</h5>
@@ -1383,7 +1894,7 @@
             <div class="task-board task-board-vertical">
               <div class="task-column planner-column">
                 <h4>明日重点 1~3 件</h4>
-                <p>这里不是重新顺延全部任务，而是从候选池里挑出明天最该先做的 1 到 3 件。</p>
+                <p>写在这里的重点，明天会直接进入「今日事项勾选」，不会进候选池。通常从右侧候选池提级，或直接手写。</p>
                 <label for="tomorrow-task-input">明日重点，一行一个</label>
                 <textarea id="tomorrow-task-input" class="mini" placeholder="只写明天最重要的 1 到 3 件事。一行一个"></textarea>
                 <div class="controls">
@@ -1393,8 +1904,8 @@
                 <div id="tomorrow-task-list" class="checklist"></div>
               </div>
               <div class="task-column">
-                <h4>明日候选池</h4>
-                <p>今天未完成的事项会默认进来。你在这里只决定：保留、移出、转池，或者提级成明日重点。</p>
+                <h4>承接总览</h4>
+                <p>右侧分三块：已确认的明日重点、自动顺延的候选池、已移出/转池。候选池 = 今天未完成 + 昨天顺延，提级后才会进左侧明日重点。</p>
                 <div id="carryover-preview" class="carryover-stream"></div>
               </div>
             </div>
@@ -1416,25 +1927,21 @@
             <label for="done-text">1. 今日经过 + 感受</label>
             <textarea id="done-text" placeholder="这里直接写今天发生了什么、你做了什么、当时怎么想、状态怎么样。行动、经过、情绪、判断混着写也可以，重点是把今天真实的一天接住。"></textarea>
           </div>
-          <div>
-            <label for="output-text">2. 今日成果物</label>
-            <textarea id="output-text" class="mini" placeholder="今天留下了什么明确产出？只写看得见、能复用、能发布、能沉淀的结果。一行一个，不写感受，只写产出本身。"></textarea>
+          <div style="display:none;">
+            <label for="learning-text">今日收获 / 一句判断（已隐藏）</label>
+            <textarea id="learning-text" class="mini"></textarea>
           </div>
           <div>
-            <label for="learning-text">3. 今日收获 / 一句判断</label>
-            <textarea id="learning-text" class="mini" placeholder="今天你最重要的一个发现是什么？不用写很多，只写一句最值得记住的判断：我看清了什么、确认了什么、之后准备怎么做。"></textarea>
+            <label for="self-love-text">2. 今日悦己时刻</label>
+            <textarea id="self-love-text" class="mini" placeholder="今天的收获总结、如何照顾自己、让自己舒服的时刻。早睡早起、好好执行、享受当下、接受他人的好意，都算。也可以写一句最值得记住的判断。"></textarea>
           </div>
           <div>
-            <label for="self-love-text">4. 我如何爱自己</label>
-            <textarea id="self-love-text" class="mini" placeholder="今天我有没有照顾自己、保护自己、尊重自己？哪怕很小也可以，比如让我休息一下、没有勉强自己、表达了真实想法、吃了一顿让自己舒服的饭。"></textarea>
+            <label for="gratitude-text">3. 奇奇给宇宙传递的消息</label>
+            <textarea id="gratitude-text" class="mini" placeholder="今天想感谢什么、想向宇宙确认什么？感恩人、感恩机缘、感恩显化，或写下你想传递出去的心愿与信号。"></textarea>
           </div>
           <div>
-            <label for="gratitude-text">5. 我感恩自己拥有的</label>
-            <textarea id="gratitude-text" class="mini" placeholder="今天有什么东西在支持我、滋养我、陪伴我？可以感恩人，也可以感恩自己拥有的资源、食物、空间、身体状态、运气和小确幸。哪怕只是吃到一顿好吃的午饭，也算。"></textarea>
-          </div>
-          <div>
-            <label for="success-text">6. 成功日记</label>
-            <textarea id="success-text" class="mini" placeholder="今天我做成了什么、扛住了什么、推进了什么？不用等大成功，任何值得夸自己的小事都可以记下来。"></textarea>
+            <label for="success-text">4. 成功日记</label>
+            <textarea id="success-text" class="mini" placeholder="今天做成了什么、留下了什么成果、扛住了什么？成果物和值得夸自己的小事，都写在这里。"></textarea>
           </div>
             </div>
           </section>
@@ -1487,23 +1994,163 @@
         loading="lazy"></iframe>
     </section>
 
+    <section class="card embedded-panel" data-view-section="publish">
+      <h2>发布管理</h2>
+      <p class="tips">从每日复盘习惯与事项自动汇总。保存复盘后会同步更新 <code>05_发布管理/周发布对账-*.md</code> 报告。</p>
+      <div class="publish-toolbar">
+        <div class="publish-week-nav">
+          <button class="btn btn-secondary" id="publish-week-prev" type="button">上一周</button>
+          <span id="publish-week-range">统计周：加载中…</span>
+          <button class="btn btn-secondary" id="publish-week-next" type="button">下一周</button>
+          <button class="btn btn-secondary" id="publish-week-current" type="button">回到本周</button>
+        </div>
+        <button class="btn btn-secondary" id="publish-week-refresh" type="button">刷新并同步报告</button>
+      </div>
+      <div class="publish-rule-banner" id="publish-rule-banner">
+        <strong>公众号贴图养号：</strong>生活类贴图 <strong>每天 2 条</strong>（一周 14 条），与长文/产品文分开记；近期流量偏低，贴图需单独养号。详见 <code>05_发布管理/发布频率底线.md</code>。
+      </div>
+      <div class="publish-kpi-grid" id="publish-kpi-grid"></div>
+      <div class="publish-layout">
+        <div>
+          <div class="publish-table-wrap">
+            <table class="publish-table">
+              <thead>
+                <tr>
+                  <th>平台</th>
+                  <th>目标</th>
+                  <th>已发</th>
+                  <th>已定时</th>
+                  <th>补录</th>
+                  <th>合计</th>
+                  <th>状态</th>
+                </tr>
+              </thead>
+              <tbody id="publish-table-body"></tbody>
+            </table>
+          </div>
+          <div class="publish-missing" id="publish-missing-board"></div>
+        </div>
+        <aside class="publish-detail">
+          <h3>本周发布详情</h3>
+          <p class="tips" style="margin-top:0;">按天汇总：来自复盘习惯勾选、今日事项与成功日记。</p>
+          <div id="publish-detail-board">加载中…</div>
+        </aside>
+      </div>
+      <section class="publish-month">
+        <div class="publish-month-head">
+          <h3 style="margin:0;">本月管理</h3>
+          <div class="publish-week-nav">
+            <button class="btn btn-secondary" id="publish-month-prev" type="button">上一月</button>
+            <span id="publish-month-label">-</span>
+            <button class="btn btn-secondary" id="publish-month-next" type="button">下一月</button>
+          </div>
+        </div>
+        <div id="publish-month-board"></div>
+      </section>
+    </section>
+
   <script src="./review_public_demo_data.js"></script>
   <script>
     const reviewPublicDemo = window.ReviewPublicDemo || { active: false };
     const isPublicDemo = Boolean(reviewPublicDemo.active);
+    const ACCESS_TOKEN_KEY = "review-panel-access-token";
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlToken = (urlParams.get("t") || urlParams.get("token") || "").trim();
+    if (urlToken) {
+      try { localStorage.setItem(ACCESS_TOKEN_KEY, urlToken); } catch (_error) {}
+    }
+    function getAccessToken() {
+      if (urlToken) return urlToken;
+      try { return (localStorage.getItem(ACCESS_TOKEN_KEY) || "").trim(); } catch (_error) { return ""; }
+    }
+    function withAuthHeaders(headers = {}) {
+      const token = getAccessToken();
+      if (!token) return headers;
+      return { ...headers, "X-Review-Token": token };
+    }
+    function apiFetch(url, options = {}) {
+      const next = { ...options };
+      next.headers = withAuthHeaders(options.headers || {});
+      return fetch(url, next);
+    }
+    function isPhoneViewport() {
+      return window.matchMedia("(max-width: 720px)").matches;
+    }
+    function syncMobileChrome() {
+      document.body.dataset.mobile = isPhoneViewport() ? "1" : "0";
+      const mobileStatus = document.getElementById("mobile-sync-status");
+      const deskStatus = document.getElementById("sync-status");
+      if (mobileStatus && deskStatus && isPhoneViewport()) {
+        mobileStatus.textContent = deskStatus.textContent || "";
+      }
+    }
+    syncMobileChrome();
+    window.addEventListener("resize", syncMobileChrome);
     const defaultHabits = [
       "AI 学习",
+      "占星学习·第1节",
+      "占星学习·第2节",
       "Coco 星球打卡",
+      "微信读书 10 分钟",
       "发公众号",
-      "发小红书",
+      "录视频",
       "发抖音",
       "发朋友圈",
+      "B站",
+      "小宇宙",
       "发推特",
-      "视频日记",
+      "发视频号",
+      "微博",
+      "发小红书",
+      "发布笔记数据统计",
+      "日行一善",
       "12点睡觉",
-      "10点前起床",
-      "泡脚"
+      "10点前起床"
     ];
+
+    const countableHabits = new Set([
+      "发公众号",
+      "B站",
+      "小宇宙",
+      "发推特",
+      "发抖音",
+      "录视频",
+      "发视频号",
+      "微博",
+      "发朋友圈",
+      "发小红书"
+    ]);
+
+    const habitLegacyAliases = {
+      "发抖音（测试同步）": "发抖音",
+      "微博（测试同步）": "微博",
+      "视频日记": "视频日记",
+      "Instagram": "Instagram",
+      "泡脚": "泡脚"
+    };
+
+    const archivedHabits = ["Instagram", "泡脚", "视频日记"];
+    const birthAnchor = "2001-04-28";
+    const moonMonthThemes = {
+      1: { name: "磁性月", question: "我的目的是什么？" },
+      2: { name: "月亮月", question: "我的挑战是什么？" },
+      3: { name: "电力月", question: "我如何提供最好的服务？" },
+      4: { name: "自我存在月", question: "我以何种形式提供服务？" },
+      5: { name: "超频月", question: "我如何赋予自己最大的力量？" },
+      6: { name: "韵律月", question: "我如何将内在平衡传递给他人？" },
+      7: { name: "共振月", question: "我如何调整自己以更好地服务他人？" },
+      8: { name: "银河月", question: "我是否活出我所相信的？" },
+      9: { name: "太阳月", question: "我如何完成我的目的？" },
+      10: { name: "行星月", question: "我如何完美我的作为？" },
+      11: { name: "光谱月", question: "我如何释放与放下？" },
+      12: { name: "水晶月", question: "我如何全然地奉献自己？" },
+      13: { name: "宇宙月", question: "我如何扩大我的喜悦与爱？" }
+    };
+    let publishAnchorWeek = "";
+    let publishAnchorMonth = "";
+    let timelineAnchorWeek = "";
+    let latestPublishReport = null;
+    let latestTimelineWeekReport = null;
 
     const timeTypeOptions = ["待判定", "结果产出", "关系沉淀", "杠杆建设", "维持运营", "生活恢复"];
     const resultStatusOptions = ["待判定", "准备中", "已产出", "已发布", "已验证"];
@@ -1511,7 +2158,9 @@
     const activeTimerStorageKey = "reviewTimelineActiveTimer";
 
     const state = {
-      habits: defaultHabits.map(name => ({ name, done: false })),
+      habits: defaultHabits.map(name => ({ name, done: false, count: 0 })),
+      _archivedHabitsSnapshot: [],
+      lifeMeta: null,
       tasks: [],
       tomorrowTasks: [],
       autoCarryoverTasks: [],
@@ -1523,6 +2172,7 @@
     };
 
     const habitList = document.getElementById("habit-list");
+    const heroLifeMeta = document.getElementById("hero-life-meta");
     const taskList = document.getElementById("task-list");
     const tomorrowList = document.getElementById("tomorrow-task-list");
     const carryoverPreview = document.getElementById("carryover-preview");
@@ -1539,10 +2189,22 @@
     const statTaskDone = document.getElementById("stat-task-done");
     const statCarryoverTotal = document.getElementById("stat-carryover-total");
     const statTimelineTotal = document.getElementById("stat-timeline-total");
-    const statMainlineTime = document.getElementById("stat-mainline-time");
-    const statNonmainlineTime = document.getElementById("stat-nonmainline-time");
+    const statTodayHours = document.getElementById("stat-today-hours");
+    const statWeekHours = document.getElementById("stat-week-hours");
+    const timelineWeekRange = document.getElementById("timeline-week-range");
+    const timelineWeekKpiGrid = document.getElementById("timeline-week-kpi-grid");
+    const timelineWeekDetailBoard = document.getElementById("timeline-week-detail-board");
+    const timelineWeekDistribution = document.getElementById("timeline-week-distribution");
+    const timelineWeekSummaryText = document.getElementById("timeline-week-summary-text");
     const selfLoveTextArea = document.getElementById("self-love-text");
     const successTextArea = document.getElementById("success-text");
+    const publishWeekRange = document.getElementById("publish-week-range");
+    const publishKpiGrid = document.getElementById("publish-kpi-grid");
+    const publishTableBody = document.getElementById("publish-table-body");
+    const publishMissingBoard = document.getElementById("publish-missing-board");
+    const publishDetailBoard = document.getElementById("publish-detail-board");
+    const publishMonthBoard = document.getElementById("publish-month-board");
+    const publishMonthLabel = document.getElementById("publish-month-label");
     const timerElapsed = document.getElementById("timer-elapsed");
     const timerStatus = document.getElementById("timer-status");
     const timerTitle = document.getElementById("timer-title");
@@ -1579,6 +2241,338 @@
       const offset = reviewBase.getTimezoneOffset();
       const local = new Date(reviewBase.getTime() - offset * 60000);
       return local.toISOString().slice(0, 10);
+    }
+
+    function mondayOfWeek(day) {
+      const date = new Date(`${day}T12:00:00`);
+      const current = date.getDay();
+      const diff = current === 0 ? -6 : 1 - current;
+      date.setDate(date.getDate() + diff);
+      const offset = date.getTimezoneOffset();
+      const local = new Date(date.getTime() - offset * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function daysInWeek(day) {
+      const start = new Date(`${mondayOfWeek(day)}T12:00:00`);
+      return Array.from({ length: 7 }, (_, idx) => {
+        const d = new Date(start);
+        d.setDate(start.getDate() + idx);
+        const offset = d.getTimezoneOffset();
+        const local = new Date(d.getTime() - offset * 60000);
+        return local.toISOString().slice(0, 10);
+      });
+    }
+
+    function monthKeyFromDay(day) {
+      return String(day || todayISO()).slice(0, 7);
+    }
+
+    function getPublishAnchorWeek() {
+      if (publishAnchorWeek) return publishAnchorWeek;
+      return mondayOfWeek(document.getElementById("date").value || todayISO());
+    }
+
+    function getTimelineAnchorWeek() {
+      if (timelineAnchorWeek) return timelineAnchorWeek;
+      return mondayOfWeek(document.getElementById("date").value || todayISO());
+    }
+
+    function shiftTimelineAnchorWeek(deltaDays) {
+      const base = new Date(`${getTimelineAnchorWeek()}T12:00:00`);
+      base.setDate(base.getDate() + deltaDays);
+      timelineAnchorWeek = base.toISOString().slice(0, 10);
+      renderTimelineWeekBoard();
+    }
+
+    function aggregateEventsByTitle(events) {
+      const buckets = new Map();
+      events.forEach(event => {
+        const title = (event.title || "未命名事项").trim();
+        const mins = eventDurationMinutes(event.start, event.end);
+        if (mins <= 0) return;
+        buckets.set(title, (buckets.get(title) || 0) + mins);
+      });
+      return [...buckets.entries()]
+        .map(([title, minutes]) => ({ title, minutes }))
+        .sort((left, right) => right.minutes - left.minutes);
+    }
+
+    function renderMetricRows(metrics, container) {
+      if (!container) return;
+      const maxValue = Math.max(...metrics.map(metric => metric.value), 1);
+      container.innerHTML = metrics.length
+        ? metrics.map(metric => {
+            const width = Math.max((metric.value / maxValue) * 100, metric.value > 0 ? 8 : 0);
+            return `
+              <div class="report-metric-row">
+                <div class="report-metric-head">
+                  <div class="report-metric-name">${escapeAttr(metric.name)}</div>
+                  <div class="report-metric-value">${escapeAttr(metric.display)}</div>
+                </div>
+                <div class="report-metric-bar">
+                  <div class="report-metric-fill" style="width:${width}%;"></div>
+                </div>
+                <div class="report-metric-note">${escapeAttr(metric.note || "")}</div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="carryover-empty">暂无数据。开始计时或手动补时间块后，这里会显示时间分配。</div>`;
+    }
+
+    function renderTimelineWeekDetail(report) {
+      if (!timelineWeekDetailBoard || !report) return;
+      const blocks = (report.weekDays || []).map(day => {
+        const detail = report.dayDetails?.[day] || {};
+        const completed = (detail.completedLines || []).join("\n");
+        const timeline = (detail.timelineLines || []).join("\n");
+        return `
+          <div class="publish-day-block">
+            <div class="publish-day-title">${day}（${weekdayLabel(day)}）｜${escapeAttr(detail.duration || "0h")} · ${detail.blockCount || 0} 块</div>
+            ${detail.snippet ? `<div class="publish-day-snippet">${escapeAttr(detail.snippet)}</div>` : ""}
+            <div class="publish-day-lines">${completed ? completed.replace(/\n/g, "<br>") : "（本日暂无完成记录）"}</div>
+            ${timeline ? `<div class="publish-day-snippet" style="margin-top:8px;">时间块：<br>${timeline.replace(/\n/g, "<br>")}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+      timelineWeekDetailBoard.innerHTML = blocks || "本周暂无明细。";
+    }
+
+    function renderTimelineWeekBoard() {
+      if (!timelineWeekRange) return Promise.resolve();
+      const weekStart = getTimelineAnchorWeek();
+      timelineWeekRange.textContent = `统计周：${weekStart} ～ ${daysInWeek(weekStart)[6]}`;
+      if (timelineWeekDetailBoard) timelineWeekDetailBoard.textContent = "正在汇总本周数据…";
+      if (timelineWeekSummaryText) timelineWeekSummaryText.textContent = "正在汇总…";
+      return apiFetch(`/api/timeline-week?weekStart=${encodeURIComponent(weekStart)}`)
+        .then(response => response.json())
+        .then(result => {
+          if (!result.ok) throw new Error(result.error || "加载失败");
+          latestTimelineWeekReport = result.report;
+          const kpi = latestTimelineWeekReport.kpi || {};
+          if (timelineWeekKpiGrid) {
+            timelineWeekKpiGrid.innerHTML = `
+              <div class="publish-kpi">
+                <div class="publish-kpi-label">本周记录工时</div>
+                <div class="publish-kpi-value">${escapeAttr(kpi.totalDuration || "0h")}</div>
+                <div class="publish-kpi-sub">${kpi.activeDays || 0} 天有时间块</div>
+              </div>
+              <div class="publish-kpi">
+                <div class="publish-kpi-label">时间块数量</div>
+                <div class="publish-kpi-value">${kpi.blockCount || 0}</div>
+                <div class="publish-kpi-sub">来自日历 + 菜单栏计时器/手动补录</div>
+              </div>
+              <div class="publish-kpi">
+                <div class="publish-kpi-label">完成记录</div>
+                <div class="publish-kpi-value">${kpi.completedItems || 0}</div>
+                <div class="publish-kpi-sub">事项勾选、成功日记与时间块</div>
+              </div>
+            `;
+          }
+          renderTimelineWeekDetail(latestTimelineWeekReport);
+          const weekMetrics = (latestTimelineWeekReport.byTitle || []).slice(0, 12).map(item => {
+            let note = `${item.blocks || 0} 个时间块`;
+            if (item.lectureTotal) note += ` · 备注合计 ${item.lectureTotal} 讲/节`;
+            if ((item.noteHighlights || []).length) note += ` · ${item.noteHighlights.join("；")}`;
+            return {
+              name: item.label,
+              value: item.minutes,
+              display: `${item.duration}（${item.percent}）`,
+              note
+            };
+          });
+          renderMetricRows(weekMetrics, timelineWeekDistribution);
+          if (timelineWeekSummaryText) {
+            const summary = latestTimelineWeekReport.summaryMarkdown || "";
+            timelineWeekSummaryText.innerHTML = summary
+              .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+              .replace(/\n/g, "<br>");
+          }
+          renderStats();
+        })
+        .catch(error => {
+          if (timelineWeekDetailBoard) timelineWeekDetailBoard.textContent = `加载失败：${error.message}`;
+          if (timelineWeekSummaryText) timelineWeekSummaryText.textContent = `加载失败：${error.message}`;
+        });
+    }
+
+    function getPublishAnchorMonth() {
+      if (publishAnchorMonth) return publishAnchorMonth;
+      return monthKeyFromDay(getPublishAnchorWeek());
+    }
+
+    function shiftPublishWeek(deltaWeeks) {
+      const base = new Date(`${getPublishAnchorWeek()}T12:00:00`);
+      base.setDate(base.getDate() + deltaWeeks * 7);
+      const offset = base.getTimezoneOffset();
+      const local = new Date(base.getTime() - offset * 60000);
+      publishAnchorWeek = local.toISOString().slice(0, 10);
+      publishAnchorMonth = publishAnchorWeek.slice(0, 7);
+      renderPublishBoard();
+      renderPublishMonthBoard();
+    }
+
+    function shiftPublishMonth(deltaMonths) {
+      const [y, m] = getPublishAnchorMonth().split("-").map(Number);
+      const d = new Date(y, m - 1 + deltaMonths, 1);
+      publishAnchorMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      publishAnchorWeek = mondayOfWeek(`${publishAnchorMonth}-15`);
+      renderPublishBoard();
+      renderPublishMonthBoard();
+    }
+
+    function weekdayLabel(day) {
+      const labels = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+      return labels[new Date(`${day}T12:00:00`).getDay()];
+    }
+
+    function renderPublishDetail(report) {
+      if (!publishDetailBoard || !report) return;
+      const blocks = (report.weekDays || []).map(day => {
+        const detail = report.dayDetails?.[day] || {};
+        const lines = (detail.diaryLines || []).join("\n");
+        return `
+          <div class="publish-day-block">
+            <div class="publish-day-title">${day}（${weekdayLabel(day)}）</div>
+            ${detail.snippet ? `<div class="publish-day-snippet">${escapeAttr(detail.snippet)}</div>` : ""}
+            <div class="publish-day-lines">${lines ? lines.replace(/\n/g, "<br>") : "（本日暂无发布记录）"}</div>
+          </div>
+        `;
+      }).join("");
+      publishDetailBoard.innerHTML = blocks || "本周暂无明细。";
+    }
+
+    function renderPublishTable(report) {
+      if (!report) return;
+      const kpi = report.kpi || {};
+      const syncGap = Math.max(0, (kpi.syncTarget || 7) - (kpi.syncGroup || 0));
+      const stickerGap = Math.max(0, (kpi.wechatStickerTarget || 14) - (kpi.wechatSticker || 0));
+      publishKpiGrid.innerHTML = `
+        <div class="publish-kpi">
+          <div class="publish-kpi-label">公众号长文等（目标 7）</div>
+          <div class="publish-kpi-value">${kpi.wechat || 0}</div>
+          <div class="publish-kpi-sub">含产品文/科普/长文等</div>
+        </div>
+        <div class="publish-kpi">
+          <div class="publish-kpi-label">贴图·生活类（目标 14）</div>
+          <div class="publish-kpi-value">${kpi.wechatSticker || 0}</div>
+          <div class="publish-kpi-sub">每天 ${kpi.wechatStickerDailyTarget || 2} 条${stickerGap > 0 ? `｜还差 ${stickerGap}` : "｜已达标"}</div>
+        </div>
+        <div class="publish-kpi">
+          <div class="publish-kpi-label">同步平台合计（目标 7）</div>
+          <div class="publish-kpi-value">${kpi.syncGroup || 0}</div>
+          <div class="publish-kpi-sub">B站+小宇宙+Ins+推特+抖音+微博+小红书｜已定时 ${kpi.syncScheduled || 0}</div>
+        </div>
+        <div class="publish-kpi">
+          <div class="publish-kpi-label">全平台合计（目标 ≥ 15）</div>
+          <div class="publish-kpi-value">${kpi.allExceptMoments || 0}</div>
+          <div class="publish-kpi-sub">含朋友圈总条数 ${kpi.grandTotal || 0}</div>
+        </div>
+        <div class="publish-kpi">
+          <div class="publish-kpi-label">朋友圈（目标 28）</div>
+          <div class="publish-kpi-value">${kpi.moments || 0}</div>
+          <div class="publish-kpi-sub">${syncGap > 0 ? `同步平台还差 ${syncGap}` : "同步平台已达标"}</div>
+        </div>
+        <div class="publish-kpi">
+          <div class="publish-kpi-label">本周录制视频</div>
+          <div class="publish-kpi-value">${kpi.recordVideo || 0}</div>
+          <div class="publish-kpi-sub">条｜来自习惯「录视频」勾选条数</div>
+        </div>
+      `;
+
+      const weekStart = report.weekStart;
+      publishTableBody.innerHTML = (report.rows || []).map(row => {
+        const gap = row.gap;
+        const status = gap === null || gap === undefined
+          ? "测试同步"
+          : gap <= 0
+            ? `<span class="publish-gap-ok">已达标</span>`
+            : `<span class="publish-gap-miss">还差 ${gap}</span>`;
+        return `
+          <tr>
+            <td>${row.label}</td>
+            <td>${row.weeklyTarget ?? "测试"}</td>
+            <td>${row.recorded}</td>
+            <td>${row.scheduled}</td>
+            <td><input class="publish-adjust-input" type="number" min="0" value="${row.manual}" data-role="publish-manual-adjust" data-week="${weekStart}" data-key="${row.key}"></td>
+            <td>${row.total}</td>
+            <td>${status}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const reminders = [];
+      if ((kpi.wechat || 0) < 7) reminders.push(`公众号还差 ${7 - (kpi.wechat || 0)} 条`);
+      if ((kpi.syncGroup || 0) < 7) reminders.push(`同步平台合计还差 ${7 - (kpi.syncGroup || 0)} 条`);
+      if ((kpi.allExceptMoments || 0) < 15) reminders.push(`全平台（不含朋友圈）还差 ${15 - (kpi.allExceptMoments || 0)} 条`);
+      if ((kpi.moments || 0) < 28) reminders.push(`朋友圈还差 ${28 - (kpi.moments || 0)} 条`);
+      if ((kpi.wechatSticker || 0) < (kpi.wechatStickerTarget || 14)) {
+        reminders.push(`公众号生活贴图还差 ${(kpi.wechatStickerTarget || 14) - (kpi.wechatSticker || 0)} 条（每天 ${kpi.wechatStickerDailyTarget || 2} 条）`);
+      }
+      const mdNote = report.markdownPath
+        ? `<br><span style="font-size:12px;color:var(--muted);">报告已同步：${escapeAttr(report.markdownPath)}</span>`
+        : "";
+      publishMissingBoard.innerHTML = (reminders.length
+        ? `本周未完成项：${reminders.join("；")}`
+        : "本周硬性发布目标已全部达标。") + mdNote;
+    }
+
+    async function renderPublishBoard() {
+      if (!publishWeekRange) return;
+      const weekStart = getPublishAnchorWeek();
+      publishWeekRange.textContent = `统计周：${weekStart} ～ ${daysInWeek(weekStart)[6]}`;
+      publishTableBody.innerHTML = `<tr><td colspan="7">正在汇总…</td></tr>`;
+      if (publishDetailBoard) publishDetailBoard.textContent = "正在汇总…";
+      try {
+        const response = await apiFetch(`/api/publish-week?weekStart=${encodeURIComponent(weekStart)}`);
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.error || "加载失败");
+        latestPublishReport = result.report;
+        latestPublishReport.markdownPath = result.markdownPath || "";
+        renderPublishTable(latestPublishReport);
+        renderPublishDetail(latestPublishReport);
+      } catch (error) {
+        publishTableBody.innerHTML = `<tr><td colspan="7">加载失败：${escapeAttr(error.message)}</td></tr>`;
+        if (publishDetailBoard) publishDetailBoard.textContent = `加载失败：${error.message}`;
+      }
+    }
+
+    async function renderPublishMonthBoard() {
+      if (!publishMonthBoard || !publishMonthLabel) return;
+      const month = getPublishAnchorMonth();
+      publishMonthLabel.textContent = `${month.slice(0, 4)}年${Number(month.slice(5))}月`;
+      publishMonthBoard.innerHTML = "正在加载本月各周…";
+      try {
+        const response = await apiFetch(`/api/publish-month?month=${encodeURIComponent(month)}`);
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.error || "加载失败");
+        const data = result.data;
+        publishMonthBoard.innerHTML = (data.weeks || []).map(week => {
+          const k = week.kpi || {};
+          return `
+            <details class="publish-month-week" ${week.weekStart === getPublishAnchorWeek() ? "open" : ""}>
+              <summary>第 ${week.weekIndex} 周（${week.weekStart} ～ ${week.weekEnd}）｜公众号 ${k.wechat || 0}/7｜同步 ${k.syncGroup || 0}/7｜总 ${k.grandTotal || 0} 条</summary>
+              <div class="publish-month-week-body">
+                全平台（不含朋友圈）${k.allExceptMoments || 0} 条；朋友圈 ${k.moments || 0} 条。
+                <button class="btn btn-secondary" type="button" data-role="publish-open-week" data-week="${week.weekStart}" style="margin-top:8px;">查看这一周</button>
+              </div>
+            </details>
+          `;
+        }).join("") || "<p>本月暂无周数据。</p>";
+        publishMonthBoard.innerHTML += `<p style="margin-top:10px;font-size:13px;color:var(--muted);">本月累计总发布条数：<strong>${data.grandTotal || 0}</strong></p>`;
+      } catch (error) {
+        publishMonthBoard.textContent = `加载失败：${error.message}`;
+      }
+    }
+
+    async function savePublishManualAdjustment(weekStart, key, value) {
+      await apiFetch("/api/publish-week/manual", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ weekStart, key, value })
+      });
+      await renderPublishBoard();
+      await renderPublishMonthBoard();
     }
 
     function currentTimeHHMM() {
@@ -1718,103 +2712,203 @@
       return `${year}.${month}.${date} · ${weekdays[current.getDay()]}`;
     }
 
+    function computeLifeMeta(day) {
+      const value = String(day || todayISO());
+      const current = new Date(`${value}T12:00:00`);
+      const birth = new Date(`${birthAnchor}T12:00:00`);
+      const thisBirthday = new Date(`${current.getFullYear()}-${String(birth.getMonth() + 1).padStart(2, "0")}-${String(birth.getDate()).padStart(2, "0")}T12:00:00`);
+      let ageYears;
+      let personalYearStart;
+      if (current >= thisBirthday) {
+        ageYears = current.getFullYear() - birth.getFullYear();
+        personalYearStart = thisBirthday;
+      } else {
+        ageYears = current.getFullYear() - birth.getFullYear() - 1;
+        personalYearStart = new Date(`${current.getFullYear() - 1}-${String(birth.getMonth() + 1).padStart(2, "0")}-${String(birth.getDate()).padStart(2, "0")}T12:00:00`);
+      }
+      const nextBirthday = new Date(`${personalYearStart.getFullYear() + 1}-${String(birth.getMonth() + 1).padStart(2, "0")}-${String(birth.getDate()).padStart(2, "0")}T12:00:00`);
+      const lifeDay = Math.floor((current - birth) / 86400000) + 1;
+      const ageDayOffset = Math.floor((current - personalYearStart) / 86400000);
+      const personalDay = ageDayOffset + 1;
+      const base = {
+        birthDate: birthAnchor,
+        date: value,
+        lifeDay,
+        ageYears,
+        ageDayOffset,
+        ageLabel: `${ageYears}岁${ageDayOffset}天`,
+        personalYearStart: personalYearStart.toISOString().slice(0, 10),
+        personalYearEnd: new Date(nextBirthday.getTime() - 86400000).toISOString().slice(0, 10),
+        personalYearLength: Math.floor((nextBirthday - personalYearStart) / 86400000),
+        personalDay
+      };
+      if (personalDay <= 364) {
+        const personalMonth = Math.floor((personalDay - 1) / 28) + 1;
+        const personalDayInMonth = ((personalDay - 1) % 28) + 1;
+        const personalWeekInMonth = Math.floor((personalDayInMonth - 1) / 7) + 1;
+        const personalDayInWeek = ((personalDay - 1) % 7) + 1;
+        const personalWeekInYear = Math.floor((personalDay - 1) / 7) + 1;
+        const monthStart = new Date(personalYearStart.getTime() + (personalMonth - 1) * 28 * 86400000);
+        const monthEnd = new Date(monthStart.getTime() + 27 * 86400000);
+        const theme = moonMonthThemes[personalMonth] || { name: "", question: "" };
+        return {
+          ...base,
+          personalMonth,
+          personalMonthName: theme.name,
+          personalMonthQuestion: theme.question,
+          personalMonthStart: monthStart.toISOString().slice(0, 10),
+          personalMonthEnd: monthEnd.toISOString().slice(0, 10),
+          personalWeekInYear,
+          personalWeekInMonth,
+          personalDayInMonth,
+          personalDayInWeek,
+          yearOutsideLabel: "",
+          positionLabel: `第${ageYears}年 · 第${personalMonth}个月 · 第${personalWeekInMonth}周 · 第${personalDayInWeek}天`
+        };
+      }
+      return {
+        ...base,
+        personalMonth: null,
+        personalMonthName: "",
+        personalMonthQuestion: "",
+        personalMonthStart: "",
+        personalMonthEnd: "",
+        personalWeekInYear: 53,
+        personalWeekInMonth: null,
+        personalDayInMonth: null,
+        personalDayInWeek: null,
+        yearOutsideLabel: personalDay === 365 ? "年外日" : "闰年外日",
+        positionLabel: personalDay === 365 ? `第${ageYears}年 · 年外日` : `第${ageYears}年 · 闰年外日`
+      };
+    }
+
+    function lifeMetaForCurrentDate() {
+      return state.lifeMeta || computeLifeMeta(document.getElementById("date").value || todayISO());
+    }
+
+    function renderLifeMeta() {
+      const meta = lifeMetaForCurrentDate();
+      if (!heroLifeMeta || !meta) return;
+      const monthNote = meta.personalMonth
+        ? `${meta.personalMonthName}｜${meta.personalMonthQuestion}`
+        : meta.yearOutsideLabel || "待判断";
+      const rangeText = meta.personalMonthStart && meta.personalMonthEnd
+        ? `${meta.personalMonthStart} ~ ${meta.personalMonthEnd}`
+        : (meta.yearOutsideLabel || "待判断");
+      heroLifeMeta.innerHTML = `
+        <div class="hero-meta-card">
+          <div class="hero-meta-label">人生天数</div>
+          <div class="hero-meta-value">第${meta.lifeDay}天</div>
+          <div class="hero-meta-note">${meta.ageLabel}</div>
+        </div>
+        <div class="hero-meta-card">
+          <div class="hero-meta-label">当前坐标</div>
+          <div class="hero-meta-value">${escapeHtml(meta.positionLabel)}</div>
+          <div class="hero-meta-note">个人年度第${meta.personalDay}天</div>
+        </div>
+        <div class="hero-meta-card">
+          <div class="hero-meta-label">当前主题</div>
+          <div class="hero-meta-value">${escapeHtml(monthNote)}</div>
+          <div class="hero-meta-note">以 2001-04-28 为主计数起点</div>
+        </div>
+        <div class="hero-meta-card">
+          <div class="hero-meta-label">当前个人月范围</div>
+          <div class="hero-meta-value">${escapeHtml(rangeText)}</div>
+          <div class="hero-meta-note">不是公历自然月，而是固定 28 天一月</div>
+        </div>
+      `;
+    }
+
     function timelineDashboardData() {
       const events = combinedTimelineEvents();
       const totalMinutes = events.reduce((sum, event) => sum + eventDurationMinutes(event.start, event.end), 0);
-      const taskTotal = state.tasks.filter(task => task.name && task.name.trim()).length;
-      const taskDone = state.tasks.filter(task => task.name && task.name.trim() && task.done).length;
-      const carryoverTotal = computeCarryoverTasks().length;
       const timelineCount = events.length;
-      const mainlineMinutes = events
-        .filter(event => {
-          const value = (event.mainline || "").trim();
-          return value && value !== "待判定" && value !== "非主线";
-        })
-        .reduce((sum, event) => sum + eventDurationMinutes(event.start, event.end), 0);
-      const nonmainlineMinutes = events
-        .filter(event => (event.mainline || "待判定").trim() === "非主线")
-        .reduce((sum, event) => sum + eventDurationMinutes(event.start, event.end), 0);
-      const publishedCount = events.filter(event => (event.resultStatus || "").trim() === "已发布").length;
+      const topActivity = aggregateEventsByTitle(events)[0];
       return {
         events,
         totalMinutes,
-        taskTotal,
-        taskDone,
-        carryoverTotal,
         timelineCount,
-        mainlineMinutes,
-        nonmainlineMinutes,
-        publishedCount
+        topActivity
       };
     }
 
     function renderTimelineSummaryBoard() {
-      const { totalMinutes, timelineCount, publishedCount } = timelineDashboardData();
+      const { totalMinutes, timelineCount, topActivity } = timelineDashboardData();
       timelineSummaryBoard.innerHTML = `
         <div class="report-summary-item">
           <div class="report-summary-value">${formatMinutes(totalMinutes)}</div>
-          <div class="report-summary-label">小时 · 总工时</div>
+          <div class="report-summary-label">今日记录工时</div>
         </div>
         <div class="report-summary-item">
           <div class="report-summary-value">${timelineCount}</div>
           <div class="report-summary-label">个 · 时间块</div>
         </div>
         <div class="report-summary-item">
-          <div class="report-summary-value">${publishedCount}</div>
-          <div class="report-summary-label">篇 · 已发布内容</div>
+          <div class="report-summary-value" style="font-size:18px;line-height:1.35;">${escapeHtml(topActivity ? topActivity.title : "待补")}</div>
+          <div class="report-summary-label">${topActivity ? `今日最重 · ${formatMinutes(topActivity.minutes)}` : "今天最重事项"}</div>
         </div>
       `;
     }
 
     function renderTimelineMetricBoard() {
-      const {
-        taskTotal,
-        taskDone,
-        carryoverTotal,
-        mainlineMinutes,
-        nonmainlineMinutes,
-        timelineCount
-      } = timelineDashboardData();
-
-      const metrics = [
-        { name: "事项总数", value: taskTotal, display: String(taskTotal), note: "今天挂在执行池里的任务总数。" },
-        { name: "完成数", value: taskDone, display: String(taskDone), note: "今天明确完成并勾掉的事项数量。" },
-        { name: "承接数", value: carryoverTotal, display: String(carryoverTotal), note: "今晚会继续带去明天的任务数。" },
-        { name: "主线时长", value: mainlineMinutes, display: formatMinutes(mainlineMinutes), note: "落在主线 1/2/3 上的真实时间总和。" },
-        { name: "副线时长", value: nonmainlineMinutes, display: formatMinutes(nonmainlineMinutes), note: "明确属于非主线的时间消耗。" },
-        { name: "时间块数量", value: timelineCount, display: String(timelineCount), note: "今天被记录下来的有效时间块数量。" }
-      ];
-
-      const maxValue = Math.max(...metrics.map(metric => metric.value), 1);
-      timelineMetricBoard.innerHTML = metrics.map(metric => {
-        const width = Math.max((metric.value / maxValue) * 100, metric.value > 0 ? 8 : 0);
-        return `
-          <div class="report-metric-row">
-            <div class="report-metric-head">
-              <div class="report-metric-name">${escapeAttr(metric.name)}</div>
-              <div class="report-metric-value">${escapeAttr(metric.display)}</div>
-            </div>
-            <div class="report-metric-bar">
-              <div class="report-metric-fill" style="width:${width}%;"></div>
-            </div>
-            <div class="report-metric-note">${escapeAttr(metric.note)}</div>
-          </div>
-        `;
-      }).join("");
+      const { events } = timelineDashboardData();
+      const metrics = aggregateEventsByTitle(events).slice(0, 10).map(item => ({
+        name: item.title,
+        value: item.minutes,
+        display: formatMinutes(item.minutes),
+        note: `占今日 ${events.length ? Math.round(item.minutes / Math.max(1, timelineDashboardData().totalMinutes) * 100) : 0}%`
+      }));
+      renderMetricRows(metrics, timelineMetricBoard);
     }
 
     function renderHabits() {
       habitList.innerHTML = "";
       state.habits.forEach((habit, index) => {
+        const isCountable = countableHabits.has(habit.name);
         const row = document.createElement("label");
         row.className = "item" + (habit.done ? " done" : "");
-        row.innerHTML = `
-          <input type="checkbox" ${habit.done ? "checked" : ""} data-kind="habit" data-index="${index}">
-          <span>${habit.name}</span>
-          <span>${habit.done ? "已完成" : "未完成"}</span>
-        `;
+        if (isCountable) {
+          const countVal = habit.count || 0;
+          row.innerHTML = `
+            <input type="checkbox" ${habit.done ? "checked" : ""} data-kind="habit" data-index="${index}">
+            <span>${habit.name}</span>
+            <span class="habit-count-wrap"><input type="number" min="0" max="99" value="${countVal}" data-kind="habit-count" data-index="${index}" class="habit-counter" title="今天发了几条" onclick="event.stopPropagation()"><span class="habit-count-unit">条</span></span>
+          `;
+        } else {
+          row.innerHTML = `
+            <input type="checkbox" ${habit.done ? "checked" : ""} data-kind="habit" data-index="${index}">
+            <span>${habit.name}</span>
+            <span>${habit.done ? "已完成" : "未完成"}</span>
+          `;
+        }
         habitList.appendChild(row);
       });
+    }
+
+    function renderHabitStats() {
+      const el = document.getElementById("habit-stats");
+      if (!el) return;
+      const doneCount = state.habits.filter(h => h.done).length;
+      const total = state.habits.length;
+      const countable = state.habits.filter(h => countableHabits.has(h.name));
+      const countLines = countable
+        .filter(h => (h.count || 0) > 0)
+        .map(h => `${h.name} <strong>${h.count}</strong> 条`)
+        .join("　|　");
+      el.innerHTML = `完成 <strong>${doneCount}/${total}</strong>` + (countLines ? `　｜　${countLines}` : "");
+    }
+
+    function renderArchivedHabits() {
+      const body = document.getElementById("archived-habits-body");
+      if (!body) return;
+      const archivedData = (state._archivedHabitsSnapshot || []);
+      if (!archivedData.length) {
+        body.innerHTML = archivedHabits.map(n => `<div>${n}：暂无历史数据</div>`).join("");
+        return;
+      }
+      body.innerHTML = archivedData.map(h =>
+        `<div>${h.name}：${h.done ? "✅" : "❌"}${h.count ? ` (${h.count} 条)` : ""}</div>`
+      ).join("");
     }
 
     function renderTasks() {
@@ -1846,8 +2940,15 @@
     }
 
     function combinedTimelineEvents() {
+      const seen = new Set();
       return [...state.timelineEvents, ...state.manualTimelineEvents]
         .filter(event => event && event.start && event.end && event.title)
+        .filter(event => {
+          const key = `${event.start}|${event.end}|${event.title}`;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        })
         .sort((a, b) => {
           const left = `${a.start}-${a.end}-${a.title}`;
           const right = `${b.start}-${b.end}-${b.title}`;
@@ -1875,9 +2976,6 @@
           </select>
           <select data-role="manual-timeline-status" data-index="${index}">
             ${buildOptions(resultStatusOptions, event.resultStatus)}
-          </select>
-          <select data-role="manual-timeline-mainline" data-index="${index}">
-            ${buildOptions(mainlineOptions, event.mainline)}
           </select>
           <input type="text" value="${escapeAttr(event.note || "")}" data-role="manual-timeline-note" data-index="${index}" placeholder="备注 / 标签 / 产出提示">
           <button type="button" data-role="delete-manual-timeline" data-index="${index}" title="删除">×</button>
@@ -1910,9 +3008,10 @@
           <div>
             <div class="report-timeline-title">${escapeAttr(event.title)}</div>
             <div class="report-tags">
-              <span class="report-tag">${escapeAttr(event.timeType || "待判定")}</span>
-              <span class="report-tag">${escapeAttr(event.resultStatus || "待判定")}</span>
-              <span class="report-tag strong">${escapeAttr(event.mainline || "待判定")}</span>
+              <span class="report-tag strong">${escapeAttr(formatMinutes(eventDurationMinutes(event.start, event.end)))}</span>
+              ${(event.timeType || "待判定") !== "待判定" ? `<span class="report-tag">${escapeAttr(event.timeType)}</span>` : ""}
+              ${(event.resultStatus || "待判定") !== "待判定" ? `<span class="report-tag">${escapeAttr(event.resultStatus)}</span>` : ""}
+              <span class="report-tag">${escapeAttr(event.calendar || "手动补录")}</span>
             </div>
             <div class="timeline-meta">来源：${escapeAttr(event.calendar || "苹果日历")}${event.note ? `<br>${escapeAttr(event.note)}` : ""}</div>
           </div>
@@ -1926,22 +3025,16 @@
       const carryoverTotal = computeCarryoverTasks().length;
       const events = combinedTimelineEvents();
       const timelineTotal = events.length;
-      const mainlineMinutes = events
-        .filter(event => {
-          const value = (event.mainline || "").trim();
-          return value && value !== "待判定" && value !== "非主线";
-        })
-        .reduce((sum, event) => sum + eventDurationMinutes(event.start, event.end), 0);
-      const nonmainlineMinutes = events
-        .filter(event => (event.mainline || "待判定").trim() === "非主线")
-        .reduce((sum, event) => sum + eventDurationMinutes(event.start, event.end), 0);
+      const todayMinutes = events.reduce((sum, event) => sum + eventDurationMinutes(event.start, event.end), 0);
 
       statTaskTotal.textContent = String(taskTotal);
       statTaskDone.textContent = String(taskDone);
       statCarryoverTotal.textContent = String(carryoverTotal);
       statTimelineTotal.textContent = String(timelineTotal);
-      statMainlineTime.textContent = formatMinutes(mainlineMinutes);
-      statNonmainlineTime.textContent = formatMinutes(nonmainlineMinutes);
+      if (statTodayHours) statTodayHours.textContent = formatMinutes(todayMinutes);
+      if (statWeekHours) {
+        statWeekHours.textContent = latestTimelineWeekReport?.kpi?.totalDuration || "0h";
+      }
     }
 
     function eventDurationMinutes(start, end) {
@@ -1982,20 +3075,40 @@
 
     function computeCarryoverTasks() {
       const focusNames = state.tomorrowTasks.map(task => task.name.trim()).filter(Boolean);
-      return state.tasks
+      const blocked = new Set([
+        ...state.carryoverExcludedNames,
+        ...state.carryoverMoveToLongTerm,
+        ...state.carryoverMoveToBacklog
+      ]);
+      const byName = new Map();
+
+      (state.autoCarryoverTasks || []).forEach(task => {
+        const name = String(task.name || "").trim();
+        if (!name || focusNames.includes(name) || blocked.has(name)) return;
+        byName.set(name, {
+          name,
+          source: "来自昨天未完成事项，默认顺延到明日候选池",
+          mode: "auto"
+        });
+      });
+
+      state.tasks
         .filter(task =>
           !task.done &&
           task.name.trim() &&
           !focusNames.includes(task.name.trim()) &&
-          !state.carryoverExcludedNames.includes(task.name.trim()) &&
-          !state.carryoverMoveToLongTerm.includes(task.name.trim()) &&
-          !state.carryoverMoveToBacklog.includes(task.name.trim())
+          !blocked.has(task.name.trim())
         )
-        .map(task => ({
-          name: task.name.trim(),
-          source: "来自今天未完成事项，默认顺延到明日候选池",
-          mode: "auto"
-        }));
+        .forEach(task => {
+          const name = task.name.trim();
+          byName.set(name, {
+            name,
+            source: "来自今天未完成事项，默认顺延到明日候选池",
+            mode: "auto"
+          });
+        });
+
+      return [...byName.values()];
     }
 
     function renderCarryoverPreview() {
@@ -2071,14 +3184,14 @@
       carryoverPreview.innerHTML = `
         <div class="carryover-groups">
           <section class="carryover-group">
-            <h5>明日重点 1~3 件</h5>
-            <p>这里显示你从候选池里提级出来、明天最该先做的任务。</p>
+            <h5>已确认 · 明日重点</h5>
+            <p>与左侧列表同步。这些任务明天会直接进入「今日事项勾选」，不是候选池。</p>
             ${renderCarryoverItems(manualItems, "manual")}
           </section>
 
           <section class="carryover-group">
-            <h5>明日候选池</h5>
-            <p>这里显示今天未完成、已经默认顺延到明天的任务。你只需要删减、转池或提级。</p>
+            <h5>自动顺延 · 明日候选池</h5>
+            <p>今天未完成 + 昨天顺延进来的任务。点「设为明日重点」才会进左侧；否则明天仍留在这里。</p>
             ${renderCarryoverItems(autoItems, "auto")}
           </section>
 
@@ -2099,6 +3212,10 @@
         .replaceAll("\"", "&quot;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;");
+    }
+
+    function escapeHtml(text) {
+      return escapeAttr(text);
     }
 
     function buildTasksFromText() {
@@ -2148,10 +3265,11 @@
 
       document.getElementById("done-text").value = combinedText;
       document.getElementById("learning-text").value = payload.learningText || "";
-      document.getElementById("output-text").value = payload.outputText || "";
       document.getElementById("gratitude-text").value = payload.gratitudeText || "";
       selfLoveTextArea.value = payload.selfLoveText || "";
-      successTextArea.value = payload.successText || "";
+      const legacyOutput = String(payload.outputText || "").trim();
+      const successBase = String(payload.successText || "").trim();
+      successTextArea.value = [successBase, legacyOutput].filter(Boolean).join(successBase && legacyOutput ? "\n\n" : "");
     }
 
     function parseClock(value) {
@@ -2263,6 +3381,7 @@
 
     function buildMarkdown() {
       const date = document.getElementById("date").value || todayISO();
+      const lifeMeta = lifeMetaForCurrentDate();
       const wake = document.getElementById("wake").value || "待补充";
       const sleep = document.getElementById("sleep").value || "待补充";
       const napStart = document.getElementById("nap-start").value || "";
@@ -2271,7 +3390,6 @@
       const mood = document.getElementById("mood").value.trim() || "待补充";
       const doneText = document.getElementById("done-text").value.trim() || "待补充";
       const learningText = document.getElementById("learning-text").value.trim() || "待补充";
-      const outputText = document.getElementById("output-text").value.trim() || "待补充";
       const selfLoveText = selfLoveTextArea.value.trim() || "待补充";
       const gratitudeText = document.getElementById("gratitude-text").value.trim() || "待补充";
       const successText = successTextArea.value.trim() || "待补充";
@@ -2280,11 +3398,15 @@
         .filter(Boolean);
 
       const habitLines = state.habits
-        .map(habit => `| ${habit.name} | ${habit.done ? "✅" : "❌"} |`)
+        .map(habit => {
+          const status = habit.done ? "✅" : "❌";
+          const countSuffix = countableHabits.has(habit.name) && habit.count ? ` (${habit.count} 条)` : "";
+          return `| ${habit.name} | ${status}${countSuffix} |`;
+        })
         .join("\n");
 
       const taskLines = state.tasks.length
-        ? state.tasks.map(task => `| ${task.name || "未命名事项"} | ${task.done ? "已完成" : "未完成"} |`).join("\n")
+        ? state.tasks.map(task => `| ${task.name || "未命名事项"} | ${task.done ? "✅" : "❌"} |`).join("\n")
         : "| 待补充 | 待确认 |";
 
       const tomorrowTaskBlock = tomorrowLines.length
@@ -2301,17 +3423,37 @@
           : sleepMetrics.sleepBeforeMidnight == null || sleepMetrics.wakeBeforeTen == null
           ? "待判断"
           : (sleepMetrics.meetsGoal ? "符合“24:00 前睡、10:00 前醒”标准" : "未符合“24:00 前睡、10:00 前醒”标准");
+      const lifeMetaBlock = lifeMeta ? `
+birth_anchor: "${lifeMeta.birthDate}"
+life_day: ${lifeMeta.lifeDay}
+age_years: ${lifeMeta.ageYears}
+age_day_offset: ${lifeMeta.ageDayOffset}
+personal_day: ${lifeMeta.personalDay}
+personal_month: ${lifeMeta.personalMonth ?? 'null'}
+personal_week_in_month: ${lifeMeta.personalWeekInMonth ?? 'null'}
+personal_day_in_week: ${lifeMeta.personalDayInWeek ?? 'null'}` : "";
+      const lifeMetaHeading = lifeMeta ? `## 人生时间坐标
+
+**今天是我出生以来的第 ${lifeMeta.lifeDay} 天。**
+> ${lifeMeta.ageLabel} · ${lifeMeta.positionLabel}
+> 个人年度第${lifeMeta.personalDay}天｜${lifeMeta.personalMonthName || lifeMeta.yearOutsideLabel || "待判断"}${lifeMeta.personalMonthQuestion ? `｜${lifeMeta.personalMonthQuestion}` : ""}
+> 当前个人月范围：${lifeMeta.personalMonthStart && lifeMeta.personalMonthEnd ? `${lifeMeta.personalMonthStart} ~ ${lifeMeta.personalMonthEnd}` : (lifeMeta.yearOutsideLabel || "待判断")}
+
+` : "";
 
       return `---
 type: daily
 date: ${date}
 area: "[[Life Efficiency]]"
 tags: [日记, 复盘]
+${lifeMetaBlock}
 ---
 
 # ${date} 日记 + 复盘
 
 > AI生成，人工审核
+
+${lifeMetaHeading}
 
 ## 心情/状态
 
@@ -2350,39 +3492,23 @@ ${taskLines}
 
 ${doneText}
 
-## 今日成果物
-
-> 今天留下了什么明确产出？只写看得见、能复用、能发布、能沉淀的结果。  
-> AI生成，人工审核
-
-${outputText}
-
-## 今日收获 / 一句判断
-
-${learningText}
-
-## 我如何爱自己
+## 今日悦己时刻
 
 ${selfLoveText}
 
-## 我感恩自己拥有的
+## 奇奇给宇宙传递的消息
 
 ${gratitudeText}
 
 ## 成功日记
 
 ${successText}
-
-### 成果物达标判断
-
-- 今日是否达标：待判断
-- 归属维度：人脉 / 财富/购买力 / 影响力 / 可迁移原技能
-- 周/月/季同步：待同步到对应周期复盘
 `;
     }
 
     function buildCalendarNote() {
       const title = document.getElementById("title").value.trim() || "晚间复盘";
+      const lifeMeta = lifeMetaForCurrentDate();
       const wake = document.getElementById("wake").value || "待补充";
       const sleep = document.getElementById("sleep").value || "待补充";
       const napStart = document.getElementById("nap-start").value || "";
@@ -2391,7 +3517,6 @@ ${successText}
       const mood = document.getElementById("mood").value.trim() || "待补充";
       const doneText = document.getElementById("done-text").value.trim() || "待补充";
       const learningText = document.getElementById("learning-text").value.trim() || "待补充";
-      const outputText = document.getElementById("output-text").value.trim() || "待补充";
       const selfLoveText = selfLoveTextArea.value.trim() || "待补充";
       const gratitudeText = document.getElementById("gratitude-text").value.trim() || "待补充";
       const successText = successTextArea.value.trim() || "待补充";
@@ -2405,8 +3530,18 @@ ${successText}
           : sleepMetrics.sleepBeforeMidnight == null || sleepMetrics.wakeBeforeTen == null
           ? "待判断"
           : (sleepMetrics.meetsGoal ? "符合标准" : "未符合标准");
+      const lifeMetaText = lifeMeta ? `人生时间：
+- 出生以来第${lifeMeta.lifeDay}天
+- ${lifeMeta.ageLabel}
+- ${lifeMeta.positionLabel}
+- 个人年度第${lifeMeta.personalDay}天｜${lifeMeta.personalMonthName || lifeMeta.yearOutsideLabel || "待判断"}${lifeMeta.personalMonthQuestion ? `｜${lifeMeta.personalMonthQuestion}` : ""}
+- 当前个人月范围：${lifeMeta.personalMonthStart && lifeMeta.personalMonthEnd ? `${lifeMeta.personalMonthStart} ~ ${lifeMeta.personalMonthEnd}` : (lifeMeta.yearOutsideLabel || "待判断")}
+
+` : "";
 
       return `${title}
+
+${lifeMetaText}
 
 状态：
 - 能量水平：${energy}
@@ -2432,16 +3567,10 @@ ${pendingTasks.length ? pendingTasks.join("\n") : "- 无"}
 今日经过 + 感受：
 ${doneText}
 
-今日成果物：
-${outputText}
-
-今日收获 / 一句判断：
-${learningText}
-
-我如何爱自己：
+今日悦己时刻：
 ${selfLoveText}
 
-我感恩自己拥有的：
+奇奇给宇宙传递的消息：
 ${gratitudeText}
 
 成功日记：
@@ -2463,7 +3592,6 @@ ${successText}
       const calendarEnd = document.getElementById("calendar-end").value || "";
       const doneText = document.getElementById("done-text").value.trim() || "";
       const learningText = document.getElementById("learning-text").value.trim() || "";
-      const outputText = document.getElementById("output-text").value.trim() || "";
       const selfLoveText = selfLoveTextArea.value.trim() || "";
       const gratitudeText = document.getElementById("gratitude-text").value.trim() || "";
       const successText = successTextArea.value.trim() || "";
@@ -2486,7 +3614,7 @@ ${successText}
         reflectionText: "",
         gratitudeText,
         learningText,
-        outputText,
+        outputText: "",
         selfLoveText,
         successText,
         taskInput,
@@ -2495,7 +3623,7 @@ ${successText}
         tasks: state.tasks,
         tomorrowTasks: state.tomorrowTasks,
         tomorrowFocusTasks: state.tomorrowTasks,
-        autoCarryoverTasks: state.autoCarryoverTasks,
+        autoCarryoverTasks: computeCarryoverTasks().map(item => ({ name: item.name, done: false })),
         carryoverExcludedNames: state.carryoverExcludedNames,
         carryoverMoveToLongTerm: state.carryoverMoveToLongTerm,
         carryoverMoveToBacklog: state.carryoverMoveToBacklog,
@@ -2506,6 +3634,7 @@ ${successText}
     }
 
     function refreshOutputs() {
+      renderLifeMeta();
       renderSleepSummary();
       markdownOutput.textContent = buildMarkdown();
       calendarOutput.textContent = buildCalendarNote();
@@ -2531,7 +3660,7 @@ ${successText}
         reflectionText: "",
         gratitudeText: document.getElementById("gratitude-text").value,
         learningText: document.getElementById("learning-text").value,
-        outputText: document.getElementById("output-text").value,
+        outputText: "",
         selfLoveText: selfLoveTextArea.value,
         successText: successTextArea.value,
         reviewWritingVersion: 2,
@@ -2550,8 +3679,27 @@ ${successText}
       localStorage.setItem("suda-review-panel", JSON.stringify(payload));
     }
 
+    function mergeHabits(incoming) {
+      const byName = {};
+      if (Array.isArray(incoming)) {
+        incoming.forEach(habit => {
+          if (!habit || !habit.name) return;
+          const name = habitLegacyAliases[habit.name] || habit.name;
+          const existing = byName[name];
+          const count = Math.max(existing?.count || 0, habit.count || 0);
+          const done = Boolean(existing?.done) || Boolean(habit.done);
+          byName[name] = { name, done, count };
+        });
+      }
+      state._archivedHabitsSnapshot = archivedHabits
+        .filter(name => byName[name])
+        .map(name => byName[name]);
+      return defaultHabits.map(name => byName[name] || { name, done: false, count: 0 });
+    }
+
     function applyPayload(payload, fallbackDate) {
       document.getElementById("date").value = payload.date || fallbackDate || todayISO();
+      state.lifeMeta = payload.lifeMeta || computeLifeMeta(document.getElementById("date").value || fallbackDate || todayISO());
       document.getElementById("title").value = payload.title || "晚间复盘";
       document.getElementById("wake").value = payload.wake || "";
       document.getElementById("sleep").value = payload.sleep || "";
@@ -2565,18 +3713,22 @@ ${successText}
       hydrateReviewWritingFields(payload);
       document.getElementById("task-input").value = payload.taskInput || "";
       document.getElementById("tomorrow-task-input").value = payload.tomorrowTaskInput || "";
-      state.habits = Array.isArray(payload.habits) && payload.habits.length ? payload.habits : defaultHabits.map(name => ({ name, done: false }));
+      state.habits = mergeHabits(payload.habits);
       state.tasks = Array.isArray(payload.tasks) ? payload.tasks : [];
+      state.autoCarryoverTasks = Array.isArray(payload.autoCarryoverTasks) ? payload.autoCarryoverTasks : [];
       state.tomorrowTasks = Array.isArray(payload.tomorrowFocusTasks) ? payload.tomorrowFocusTasks : (Array.isArray(payload.tomorrowTasks) ? payload.tomorrowTasks : []);
       state.carryoverExcludedNames = Array.isArray(payload.carryoverExcludedNames) ? payload.carryoverExcludedNames : [];
       state.carryoverMoveToLongTerm = Array.isArray(payload.carryoverMoveToLongTerm) ? payload.carryoverMoveToLongTerm : [];
       state.carryoverMoveToBacklog = Array.isArray(payload.carryoverMoveToBacklog) ? payload.carryoverMoveToBacklog : [];
       state.timelineEvents = Array.isArray(payload.timelineEvents) ? payload.timelineEvents : [];
       state.manualTimelineEvents = Array.isArray(payload.manualTimelineEvents) ? payload.manualTimelineEvents : [];
+      renderLifeMeta();
       renderTimelinePreview();
       renderManualTimelineEditor();
       renderStats();
       renderHabits();
+      renderHabitStats();
+      renderArchivedHabits();
       renderTasks();
       renderTomorrowTasks();
       renderCarryoverPreview();
@@ -2586,7 +3738,7 @@ ${successText}
 
     async function loadTimelinePreview(day) {
       try {
-        const response = await fetch(`/api/daily-review-timeline?date=${encodeURIComponent(day)}`);
+        const response = await apiFetch(`/api/daily-review-timeline?date=${encodeURIComponent(day)}`);
         const result = await response.json();
         if (!response.ok || !result.ok) {
           throw new Error(result.error || "时间轴加载失败");
@@ -2606,14 +3758,18 @@ ${successText}
     async function loadReviewState(day) {
       syncStatus.textContent = "正在加载这一天的复盘状态……";
       try {
-        const response = await fetch(`/api/review-state?date=${encodeURIComponent(day)}`);
+        const response = await apiFetch(`/api/review-state?date=${encodeURIComponent(day)}`);
         const result = await response.json();
         if (!response.ok || !result.ok) {
           throw new Error(result.error || "加载失败");
         }
         applyPayload(result.state || {}, day);
         loadTimelinePreview(day);
-        syncStatus.textContent = "已按日期加载复盘状态。今日勾选区会优先继承昨天承接下来的事项，未完成任务会默认进入明日候选池。";
+        renderPublishBoard();
+        renderPublishMonthBoard();
+        timelineAnchorWeek = mondayOfWeek(day);
+        renderTimelineWeekBoard();
+        syncStatus.textContent = "已按日期加载复盘状态。今日勾选区只承接昨天写下的「明日 todo」；昨天未完成项在下方「明日候选池」。";
       } catch (error) {
         const raw = localStorage.getItem("suda-review-panel");
         if (raw) {
@@ -2626,6 +3782,8 @@ ${successText}
           applyPayload({ date: day }, day);
         }
         loadTimelinePreview(day);
+        renderPublishBoard();
+        renderPublishMonthBoard();
         syncStatus.textContent = `未连上本地状态服务，先用浏览器缓存继续：${error.message}`;
       }
     }
@@ -2643,7 +3801,7 @@ ${successText}
       saveLocal();
       syncStatus.textContent = "正在同步，请稍等……";
       try {
-        const response = await fetch(`/api/${mode}`, {
+        const response = await apiFetch(`/api/${mode}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
@@ -2662,9 +3820,14 @@ ${successText}
         if (result.state_path) {
           parts.push(`状态存档：${result.state_path}`);
         }
+        if (mode === "save-state" || mode === "save-all") {
+          renderTimelineWeekBoard();
+        }
         syncStatus.textContent = `同步完成。${parts.join("；") || ""}`;
+        syncMobileChrome();
       } catch (error) {
         syncStatus.textContent = `同步失败：${error.message}`;
+        syncMobileChrome();
       }
     }
 
@@ -2674,9 +3837,27 @@ ${successText}
         const index = Number(target.dataset.index);
         state.habits[index].done = target.checked;
         renderHabits();
+        renderHabitStats();
         refreshOutputs();
         renderCarryoverPreview();
         renderStats();
+      }
+      if (target.dataset.kind === "habit-count") {
+        const index = Number(target.dataset.index);
+        const count = Math.max(0, parseInt(target.value) || 0);
+        state.habits[index].count = count;
+        state.habits[index].done = count > 0;
+        renderHabits();
+        renderHabitStats();
+        refreshOutputs();
+        renderCarryoverPreview();
+        renderStats();
+      }
+      if (target.dataset.role === "publish-manual-adjust") {
+        const week = target.dataset.week || "";
+        const key = target.dataset.key || "";
+        const value = Math.max(0, parseInt(target.value) || 0);
+        savePublishManualAdjustment(week, key, value);
       }
       if (target.dataset.kind === "task") {
         const index = Number(target.dataset.index);
@@ -2734,11 +3915,6 @@ ${successText}
         state.manualTimelineEvents[index].resultStatus = target.value;
         renderTimelinePreview();
       }
-      if (target.dataset.role === "manual-timeline-mainline") {
-        const index = Number(target.dataset.index);
-        state.manualTimelineEvents[index].mainline = target.value;
-        renderTimelinePreview();
-      }
       if (target.id === "date") {
         loadReviewState(target.value || todayISO());
       }
@@ -2757,6 +3933,16 @@ ${successText}
         document.querySelectorAll(".view-tab").forEach(button => {
           button.classList.toggle("active", button === target);
         });
+        if (target.dataset.viewTarget === "publish") {
+          publishAnchorWeek = mondayOfWeek(document.getElementById("date").value || todayISO());
+          publishAnchorMonth = publishAnchorWeek.slice(0, 7);
+          renderPublishBoard();
+          renderPublishMonthBoard();
+        }
+        if (target.dataset.viewTarget === "timeline") {
+          timelineAnchorWeek = mondayOfWeek(document.getElementById("date").value || todayISO());
+          renderTimelineWeekBoard();
+        }
       }
       if (target.id === "task-build") {
         buildTasksFromText();
@@ -2788,11 +3974,20 @@ ${successText}
         refreshOutputs();
       }
       if (target.id === "habit-reset") {
-        state.habits = defaultHabits.map(name => ({ name, done: false }));
+        state.habits = defaultHabits.map(name => ({ name, done: false, count: 0 }));
         renderHabits();
+        renderHabitStats();
         refreshOutputs();
         renderCarryoverPreview();
         renderStats();
+      }
+      if (target.id === "archived-habits-toggle") {
+        const body = document.getElementById("archived-habits-body");
+        body.classList.toggle("open");
+        target.textContent = body.classList.contains("open")
+          ? "📁 历史习惯记录（已归档）▾"
+          : "📁 历史习惯记录（已归档）▸";
+        renderArchivedHabits();
       }
       if (target.dataset.role === "delete-task") {
         const index = Number(target.dataset.index);
@@ -2821,6 +4016,48 @@ ${successText}
       }
       if (target.id === "refresh-timeline") {
         loadTimelinePreview(document.getElementById("date").value || todayISO());
+        renderTimelineWeekBoard();
+      }
+      if (target.id === "timeline-week-refresh") {
+        renderTimelineWeekBoard();
+      }
+      if (target.id === "timeline-week-prev") {
+        shiftTimelineAnchorWeek(-7);
+      }
+      if (target.id === "timeline-week-next") {
+        shiftTimelineAnchorWeek(7);
+      }
+      if (target.id === "timeline-week-current") {
+        timelineAnchorWeek = mondayOfWeek(todayISO());
+        renderTimelineWeekBoard();
+      }
+      if (target.id === "publish-week-refresh") {
+        renderPublishBoard();
+        renderPublishMonthBoard();
+      }
+      if (target.id === "publish-week-prev") {
+        shiftPublishWeek(-1);
+      }
+      if (target.id === "publish-week-next") {
+        shiftPublishWeek(1);
+      }
+      if (target.id === "publish-week-current") {
+        publishAnchorWeek = mondayOfWeek(todayISO());
+        publishAnchorMonth = publishAnchorWeek.slice(0, 7);
+        renderPublishBoard();
+        renderPublishMonthBoard();
+      }
+      if (target.id === "publish-month-prev") {
+        shiftPublishMonth(-1);
+      }
+      if (target.id === "publish-month-next") {
+        shiftPublishMonth(1);
+      }
+      if (target.dataset.role === "publish-open-week") {
+        publishAnchorWeek = target.dataset.week || getPublishAnchorWeek();
+        publishAnchorMonth = publishAnchorWeek.slice(0, 7);
+        renderPublishBoard();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
       if (target.id === "add-manual-timeline") {
         state.manualTimelineEvents.push({
@@ -2932,8 +4169,68 @@ ${successText}
         button.title = "展示版仅供查看";
       });
     }
+    async function ensureLocalAccessToken() {
+      if (isPublicDemo || getAccessToken()) return;
+      if (location.hostname !== "127.0.0.1" && location.hostname !== "localhost") return;
+      try {
+        const response = await fetch("/api/local-token");
+        if (!response.ok) return;
+        const info = await response.json();
+        if (info && info.ok && info.token) {
+          try { localStorage.setItem(ACCESS_TOKEN_KEY, info.token); } catch (_error) {}
+        }
+      } catch (_error) {
+        // 本机引导失败时静默跳过
+      }
+    }
+
+    async function loadMobileAccessHint() {
+      if (isPublicDemo) return;
+      const box = document.getElementById("hero-mobile-hint");
+      const link = document.getElementById("hero-mobile-url");
+      if (!box || !link) return;
+      try {
+        const response = await apiFetch("/api/server-info");
+        if (!response.ok) return;
+        const info = await response.json();
+        let url = info.primaryLanUrl || (info.lanUrls && info.lanUrls[0]) || "";
+        if (!url) return;
+        const token = getAccessToken();
+        if (token && !/[?&]t=/.test(url)) {
+          const joiner = url.includes("?") ? "&" : "?";
+          url = `${url}${joiner}t=${encodeURIComponent(token)}`;
+        }
+        link.href = url;
+        link.textContent = url;
+        box.hidden = false;
+      } catch (_error) {
+        // 服务未启动时静默跳过
+      }
+    }
+
+    document.getElementById("mobile-build")?.addEventListener("click", () => {
+      document.getElementById("build-all")?.click();
+      syncMobileChrome();
+    });
+    document.getElementById("mobile-sync-all")?.addEventListener("click", () => {
+      document.getElementById("sync-all")?.click();
+    });
+
     restoreActiveTimer();
+    ensureLocalAccessToken().then(loadMobileAccessHint);
     loadReviewState(todayISO());
+    publishAnchorWeek = mondayOfWeek(todayISO());
+    publishAnchorMonth = publishAnchorWeek.slice(0, 7);
+    timelineAnchorWeek = publishAnchorWeek;
+    renderPublishBoard();
+    renderPublishMonthBoard();
+    renderTimelineWeekBoard();
   </script>
+
+  <div class="mobile-sync-bar" id="mobile-sync-bar" aria-label="手机同步栏">
+    <p class="mobile-sync-status" id="mobile-sync-status"></p>
+    <button class="btn btn-secondary" id="mobile-build" type="button">生成文本</button>
+    <button class="btn btn-primary" id="mobile-sync-all" type="button">同步到 Obsidian</button>
+  </div>
 </body>
 </html>

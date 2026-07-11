@@ -45,6 +45,31 @@
       box-shadow: var(--shadow);
     }
 
+    .habit-app__hero-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .habit-app__report-btn {
+      border: 1px solid rgba(200, 111, 49, 0.45);
+      border-radius: 999px;
+      background: rgba(200, 111, 49, 0.12);
+      color: var(--accent);
+      padding: 10px 18px;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      white-space: nowrap;
+    }
+
+    .habit-app__report-btn:hover {
+      background: rgba(200, 111, 49, 0.2);
+    }
+
     .habit-app__kicker {
       display: inline-block;
       margin-bottom: 10px;
@@ -69,9 +94,38 @@
 
     .habit-app__topbar {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
       margin-top: 20px;
+    }
+
+    .habit-app__status {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 20px;
+      border: 1px solid rgba(216, 201, 179, 0.78);
+      background: rgba(255, 255, 255, 0.72);
+      line-height: 1.75;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .habit-app__status strong {
+      color: var(--ink);
+    }
+
+    .habit-app__status-title {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .habit-card__progress-hint {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
     }
 
     .habit-app__topstat {
@@ -486,19 +540,32 @@
 <body>
   <div class="habit-app" data-habit-app>
     <section class="habit-app__hero">
-      <div class="habit-app__kicker">Habit Calendar</div>
-      <h1 class="habit-app__title">习惯追踪日历</h1>
-      <p class="habit-app__desc">保持现在这套温柔米白配色，只把布局、密度和交互收高级。你会先看到这个月的整体完成情况，再逐个查看每个习惯的月度热力图。</p>
+      <div class="habit-app__hero-head">
+        <div>
+          <div class="habit-app__kicker">Habit Calendar</div>
+          <h1 class="habit-app__title">习惯追踪日历</h1>
+          <p class="habit-app__desc">对照《人生效率系统》的日行动打卡：每天勾选固定习惯，按月查看完成率与热力图。</p>
+        </div>
+        <button class="habit-app__report-btn" id="habit-report-open" type="button">习惯报告</button>
+      </div>
 
       <div class="habit-app__topbar">
         <article class="habit-app__topstat">
-          <div class="habit-app__topstat-value" id="stat-total-done">0</div>
-          <div class="habit-app__topstat-label">总完成次数</div>
+          <div class="habit-app__topstat-value" id="stat-month-rate">0%</div>
+          <div class="habit-app__topstat-label">本月整体完成率</div>
         </article>
         <article class="habit-app__topstat">
-          <div class="habit-app__topstat-value" id="stat-total-days">0</div>
-          <div class="habit-app__topstat-label">总坚持天数</div>
+          <div class="habit-app__topstat-value" id="stat-total-done">0</div>
+          <div class="habit-app__topstat-label">本月完成次数</div>
         </article>
+        <article class="habit-app__topstat">
+          <div class="habit-app__topstat-value" id="stat-recorded-days">0</div>
+          <div class="habit-app__topstat-label">本月有复盘记录的天数</div>
+        </article>
+      </div>
+
+      <div class="habit-app__status" id="habit-status-note" aria-live="polite">
+        <p id="habit-status-text">正在加载习惯数据……</p>
       </div>
     </section>
 
@@ -544,8 +611,10 @@
       const weekdayStripEl = app.querySelector("#weekday-strip");
       const habitListEl = app.querySelector("#habit-list");
       const sortModeEl = app.querySelector("#sort-mode");
+      const statMonthRateEl = app.querySelector("#stat-month-rate");
       const statTotalDoneEl = app.querySelector("#stat-total-done");
-      const statTotalDaysEl = app.querySelector("#stat-total-days");
+      const statRecordedDaysEl = app.querySelector("#stat-recorded-days");
+      const habitStatusTextEl = app.querySelector("#habit-status-text");
       const monthPrevEl = app.querySelector("#month-prev");
       const monthNextEl = app.querySelector("#month-next");
 
@@ -674,17 +743,53 @@
         return list;
       }
 
-      function updateTopStats(habits) {
-        const totalDone = habits.reduce((sum, habit) => sum + habit.doneCount, 0);
-        const monthDays = getMonthDays(selectedMonthKey);
-        let totalDays = 0;
+      function buildMonthAggregate(data, monthKey) {
+        const monthDays = getMonthDays(monthKey);
+        const dayMap = new Map((data.days || []).map(day => [day.date, day]));
+        let doneSlots = 0;
+        let trackedSlots = 0;
+        let recordedDays = 0;
         for (const dateStr of monthDays) {
-          if (habits.some(habit => habit.cells.find(cell => cell.date === dateStr)?.status === "done")) {
-            totalDays += 1;
+          const dayEntry = dayMap.get(dateStr);
+          if (!dayEntry) continue;
+          if (dayEntry.recorded || dayEntry.hasOverride) {
+            recordedDays += 1;
+          }
+          for (const habit of dayEntry.habits || []) {
+            if (habit.status === "empty") continue;
+            trackedSlots += 1;
+            if (habit.status === "done") doneSlots += 1;
           }
         }
+        const rate = trackedSlots ? Math.round((doneSlots / trackedSlots) * 100) : 0;
+        return { doneSlots, trackedSlots, recordedDays, monthDayCount: monthDays.length, rate };
+      }
+
+      function updateTopStats(habits, monthAggregate) {
+        const totalDone = habits.reduce((sum, habit) => sum + habit.doneCount, 0);
+        statMonthRateEl.textContent = `${monthAggregate.rate}%`;
         statTotalDoneEl.textContent = String(totalDone);
-        statTotalDaysEl.textContent = String(totalDays);
+        statRecordedDaysEl.textContent = `${monthAggregate.recordedDays}/${monthAggregate.monthDayCount}`;
+      }
+
+      function updateStatusNote(monthAggregate) {
+        if (!calendarData || !habitStatusTextEl) return;
+        const summary = calendarData.summary || {};
+        const monthLabel = getMonthLabel(selectedMonthKey);
+        const spanDays = summary.spanDays || calendarData.days?.length || 0;
+        const recordedSpan = summary.recordedDaysCount ?? calendarData.recordedDaysCount ?? 0;
+        const syntheticSpan = summary.syntheticDaysCount ?? Math.max(spanDays - recordedSpan, 0);
+        const habitCount = summary.habitCount || (calendarData.habitNames || []).length;
+        const overallRate = summary.overallRate ?? 0;
+        const topHabit = sortHabits(buildHabitCardsData(calendarData, selectedMonthKey), "rate")[0];
+
+        habitStatusTextEl.innerHTML = [
+          `<strong>${monthLabel}</strong> 整体完成率 <strong>${monthAggregate.rate}%</strong>（${monthAggregate.doneSlots} 次完成 ÷ ${monthAggregate.trackedSlots} 个纳入统计的格子）。`,
+          `每个习惯卡片上的百分比（例如 <strong>${topHabit ? `${topHabit.name} ${topHabit.rate}%` : "—"}</strong>）只统计该习惯本月「非灰色」格子，算法与整体一致。`,
+          `<strong>灰色</strong> = 当天没有日复盘习惯表、也没手动改格；<strong>黄色</strong> = 待确认；<strong>绿色/红色</strong> = 已完成 / 未完成。`,
+          `追踪区间 ${calendarData.startDate} ~ ${calendarData.endDate}：共 ${spanDays} 天，其中 <strong>${recordedSpan} 天</strong> 有日复盘或手动记录，<strong>${syntheticSpan} 天</strong> 仍为待确认。全区间整体完成率约 <strong>${overallRate}%</strong>。`,
+          `数据来源：${summary.dataSource || "日复盘本 + 日历手动改格"}。当前习惯清单 <strong>${habitCount} 项</strong>。${summary.habitListNote || ""}`
+        ].join("<br><br>");
       }
 
       function renderWeekdays() {
@@ -703,7 +808,9 @@
           : `开始记录：${calendarData.startDate.replaceAll("-", ".")} · 单独点击一个格子：绿色 → 黄色 → 红色 → 灰色`;
         monthPrevEl.disabled = selectedMonthKey === monthKeys[0];
         monthNextEl.disabled = selectedMonthKey === monthKeys[monthKeys.length - 1];
-        updateTopStats(habits);
+        const monthAggregate = buildMonthAggregate(calendarData, selectedMonthKey);
+        updateTopStats(habits, monthAggregate);
+        updateStatusNote(monthAggregate);
 
         if (!habits.length) {
           habitListEl.innerHTML = `<div class="habit-list__empty">这个月份还没有任何习惯数据。</div>`;
@@ -737,6 +844,7 @@
                     <div class="habit-card__progress-bar">
                       <div class="habit-card__progress-fill" style="width:${habit.rate}%"></div>
                     </div>
+                    <div class="habit-card__progress-hint">完成率 = 本月已完成 ${habit.doneCount} 天 ÷ 纳入统计 ${habit.trackedCount} 天（不含灰色未记录格）</div>
                   </div>
                 </div>
 
@@ -823,7 +931,9 @@
         if (details[2]) details[2].textContent = `${habit.pendingCount} 天`;
         if (details[3]) details[3].textContent = `${habit.trackedCount} 天`;
 
-        updateTopStats(sortHabits(buildHabitCardsData(calendarData, selectedMonthKey), sortModeEl.value));
+        const habits = sortHabits(buildHabitCardsData(calendarData, selectedMonthKey), sortModeEl.value);
+        updateTopStats(habits, buildMonthAggregate(calendarData, selectedMonthKey));
+        updateStatusNote(buildMonthAggregate(calendarData, selectedMonthKey));
       }
 
       async function loadHabitCalendar() {
@@ -922,6 +1032,19 @@
       sortModeEl.addEventListener("change", () => {
         renderHabitCards();
       });
+
+      const reportOpenEl = app.querySelector("#habit-report-open");
+      if (reportOpenEl) {
+        reportOpenEl.addEventListener("click", () => {
+          const month = selectedMonthKey || new Date().toISOString().slice(0, 7);
+          const url = `/habit-report.html?month=${encodeURIComponent(month)}`;
+          if (window.top && window.top !== window) {
+            window.top.location.href = url;
+          } else {
+            window.location.href = url;
+          }
+        });
+      }
 
       loadHabitCalendar().catch(error => {
         habitListEl.innerHTML = `<div class="habit-list__empty">习惯追踪加载失败：${error.message}</div>`;

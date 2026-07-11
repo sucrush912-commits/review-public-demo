@@ -67,6 +67,26 @@
       line-height: 1.65;
       max-width: 760px;
     }
+    .todo-hub__mobile {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(47, 111, 105, 0.22);
+      background: #edf5f2;
+      color: var(--accent-ink);
+      line-height: 1.6;
+      max-width: 760px;
+    }
+    .todo-hub__mobile a {
+      color: var(--accent-ink);
+      font-weight: 650;
+      word-break: break-all;
+    }
+    .todo-hub__mobile-note {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
     .todo-hub__toolbar {
       display: flex;
       gap: 10px;
@@ -314,6 +334,51 @@
       text-decoration-thickness: 1.5px;
       color: #6f6457;
     }
+    .todo-hub__audit {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(179, 107, 44, 0.28);
+      background: #fff8ef;
+    }
+    .todo-hub__audit-title {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--amber);
+    }
+    .todo-hub__audit-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .todo-hub__audit-notes {
+      margin: 0 0 10px;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .todo-hub__audit-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .todo-hub__audit-item {
+      padding: 8px 0;
+      border-top: 1px dashed rgba(184, 170, 148, 0.5);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .todo-hub__audit-item strong { color: var(--ink); }
+    .todo-hub__audit-empty {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ok);
+    }
     @media (max-width: 900px) {
       .todo-hub__summary { grid-template-columns: 1fr; }
       .todo-hub__row { grid-template-columns: auto 1fr; }
@@ -347,6 +412,10 @@
         这里只同步苹果提醒事项中<strong>所有带明确日期</strong>的未完成任务。
         `全部` 看所有带日期任务，`本周` 看本周到期任务，`本月` 看本月到期任务。
       </p>
+      <div class="todo-hub__mobile" id="todo-hub-mobile" hidden>
+        <div>手机查看：同一 Wi‑Fi 下用 Safari 打开 <a id="todo-hub-mobile-url" href="#" target="_blank" rel="noopener noreferrer"></a>，切到「To-do 总表」标签即可。</div>
+        <p class="todo-hub__mobile-note">数据来自 iPhone「提醒事项」——电脑这里完成/新建后，手机提醒事项会同步；手机改了，点「刷新同步」也会拉回来。</p>
+      </div>
       <div class="todo-hub__toolbar">
         <button class="todo-hub__tab todo-hub__tab--active" data-scope="all">全部</button>
         <button class="todo-hub__tab" data-scope="week">本周</button>
@@ -385,6 +454,13 @@
           <div class="todo-hub__stat-label">当前视图</div>
           <div class="todo-hub__stat-value" id="todo-hub-stat-label" style="font-size:20px;">全部</div>
         </div>
+      </div>
+      <div class="todo-hub__audit" id="todo-hub-sync-audit" hidden>
+        <h3 class="todo-hub__audit-title">同步检查（本周：提醒事项 vs 苹果日历）</h3>
+        <div class="todo-hub__audit-stats" id="todo-hub-audit-stats"></div>
+        <ul class="todo-hub__audit-notes" id="todo-hub-audit-notes"></ul>
+        <p class="todo-hub__audit-empty" id="todo-hub-audit-empty" hidden>本周日历日程与 Todo 总表标题基本能对上，未发现明显「只在日历」的遗漏项。</p>
+        <ul class="todo-hub__audit-list" id="todo-hub-audit-only-calendar"></ul>
       </div>
     </section>
 
@@ -434,6 +510,11 @@
     const newNameEl = document.getElementById("todo-hub-new-name");
     const newDateEl = document.getElementById("todo-hub-new-date");
     const newNoteEl = document.getElementById("todo-hub-new-note");
+    const syncAuditEl = document.getElementById("todo-hub-sync-audit");
+    const auditStatsEl = document.getElementById("todo-hub-audit-stats");
+    const auditNotesEl = document.getElementById("todo-hub-audit-notes");
+    const auditEmptyEl = document.getElementById("todo-hub-audit-empty");
+    const auditOnlyCalendarEl = document.getElementById("todo-hub-audit-only-calendar");
 
     function escapeHtml(text) {
       return String(text || "")
@@ -546,11 +627,64 @@
       return `${year}-${month}-${day}`;
     }
 
+    function renderSyncAudit(audit) {
+      if (!audit || isPublicDemo) {
+        if (syncAuditEl) syncAuditEl.hidden = true;
+        return;
+      }
+      syncAuditEl.hidden = false;
+      const hub = audit.todoHub || {};
+      auditStatsEl.innerHTML = [
+        `<span>本周提醒事项：<strong>${hub.week ?? 0}</strong> 条</span>`,
+        `<span>本周日历事件：<strong>${audit.calendarWeekEvents ?? 0}</strong> 个</span>`,
+        `<span>标题能对上：<strong>${audit.matchedBoth ?? 0}</strong> 个</span>`,
+        `<span>只在日历、未进 Todo 总表：<strong>${audit.onlyInCalendarCount ?? 0}</strong> 个</span>`
+      ].join("");
+      auditNotesEl.innerHTML = (audit.notes || []).map((note) => `<li>${escapeHtml(note)}</li>`).join("");
+      const onlyInCalendar = audit.onlyInCalendar || [];
+      auditEmptyEl.hidden = onlyInCalendar.length > 0;
+      auditOnlyCalendarEl.hidden = onlyInCalendar.length === 0;
+      auditOnlyCalendarEl.innerHTML = onlyInCalendar.map((item) => {
+        const when = item.allDay ? `${item.date} · 全天` : `${item.date} · ${escapeHtml(item.start)}–${escapeHtml(item.end)}`;
+        return `<li class="todo-hub__audit-item"><strong>${escapeHtml(item.title)}</strong> · ${escapeHtml(item.calendar || "")} · ${when}</li>`;
+      }).join("");
+    }
+
+    async function loadTodoSyncAudit() {
+      if (isPublicDemo) return;
+      syncAuditEl.hidden = false;
+      try {
+        const response = await fetch(`/api/todo-sync-audit?date=${encodeURIComponent(currentLocalDay())}`);
+        if (!response.ok) {
+          renderSyncAuditError(`同步检查接口不可用（HTTP ${response.status}）。请重启「复盘面板服务」后再点刷新。`);
+          return;
+        }
+        const result = await response.json();
+        if (result.ok) {
+          renderSyncAudit(result.audit);
+          return;
+        }
+        renderSyncAuditError(result.error || "同步检查失败");
+      } catch (_error) {
+        renderSyncAuditError("同步检查请求失败。请确认复盘面板服务已启动并已重启到最新版本。");
+      }
+    }
+
+    function renderSyncAuditError(message) {
+      syncAuditEl.hidden = false;
+      auditStatsEl.innerHTML = `<span style="color:var(--danger)">${escapeHtml(message)}</span>`;
+      auditNotesEl.innerHTML = "";
+      auditEmptyEl.hidden = true;
+      auditOnlyCalendarEl.hidden = true;
+      auditOnlyCalendarEl.innerHTML = "";
+    }
+
     async function loadTodoHub() {
       const response = await fetch(`/api/todo-hub?date=${encodeURIComponent(currentLocalDay())}&scope=${encodeURIComponent(todoHubState.scope)}`);
       const result = await response.json();
       normalizeScopeData(result);
       render();
+      await loadTodoSyncAudit();
     }
 
     function setNewFormOpen(open) {
@@ -734,10 +868,30 @@
       await createReminder();
     });
 
+    async function loadMobileAccessHint() {
+      if (isPublicDemo) return;
+      const box = document.getElementById("todo-hub-mobile");
+      const link = document.getElementById("todo-hub-mobile-url");
+      if (!box || !link) return;
+      try {
+        const response = await fetch("/api/server-info");
+        if (!response.ok) return;
+        const info = await response.json();
+        const url = info.primaryLanUrl || (info.lanUrls && info.lanUrls[0]) || "";
+        if (!url) return;
+        link.href = url;
+        link.textContent = url;
+        box.hidden = false;
+      } catch (_error) {
+        // 服务未启动时静默跳过
+      }
+    }
+
     if (isPublicDemo) {
       const newToggle = document.getElementById("todo-hub-new-toggle");
       if (newToggle) newToggle.title = "展示版仅供查看";
     }
+    loadMobileAccessHint();
     loadTodoHub();
   </script>
 </body>
