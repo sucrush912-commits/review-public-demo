@@ -26,15 +26,13 @@
       margin: 0;
       font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       color: var(--ink);
-      background:
-        linear-gradient(90deg, rgba(47, 111, 105, 0.04) 1px, transparent 1px),
-        linear-gradient(180deg, #f8f5ee 0%, #efe8dc 100%);
-      background-size: 28px 28px, auto;
+      background: transparent;
     }
     .todo-hub {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 24px 18px 52px;
+      max-width: none;
+      width: 100%;
+      margin: 0;
+      padding: 0 0 24px;
     }
     .todo-hub__hero,
     .todo-hub__panel {
@@ -44,7 +42,7 @@
       box-shadow: var(--shadow);
     }
     .todo-hub__hero {
-      padding: 24px;
+      padding: 18px 20px 18px 24px;
       position: relative;
       overflow: hidden;
     }
@@ -685,6 +683,22 @@
       normalizeScopeData(result);
       render();
       await loadTodoSyncAudit();
+      notifyParentHeight();
+    }
+
+    function notifyParentHeight() {
+      window.requestAnimationFrame(() => {
+        const height = Math.max(
+          document.body?.scrollHeight || 0,
+          document.documentElement?.scrollHeight || 0
+        );
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(
+            { type: "review-embed-height", source: "todo", height },
+            "*"
+          );
+        }
+      });
     }
 
     function setNewFormOpen(open) {

@@ -40,9 +40,10 @@
     }
 
     .wrap {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 24px 18px 48px;
+      max-width: none;
+      width: 100%;
+      margin: 0;
+      padding: 20px 20px 48px;
     }
 
     .hero {
@@ -131,36 +132,52 @@
     }
 
     .view-switch {
-      display: inline-flex;
-      gap: 8px;
-      margin-top: 0;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      width: max-content;
+      max-width: 100%;
+      margin: 0;
       padding: 5px;
       border: 1px solid rgba(184, 170, 148, 0.62);
       border-radius: 14px;
       background: rgba(255, 253, 248, 0.96);
       box-shadow: 0 8px 20px rgba(52, 43, 31, 0.06);
-      min-height: 54px;
+      min-height: 48px;
       align-items: center;
+      overflow-x: auto;
+      justify-content: flex-start;
     }
 
+    /* 面板切换：永远置顶，不跟着内容沉到页面底部 */
     .hero-actions {
-      display: flex;
-      align-items: stretch;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 16px;
+      display: block;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      margin: 0 0 14px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 0 10px;
+      background:
+        linear-gradient(180deg, #f8f5ee 0%, #f8f5ee 72%, rgba(248, 245, 238, 0.88) 100%);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero {
+      margin-top: 0;
     }
 
     .view-tab {
       border: 0;
       border-radius: 10px;
-      padding: 10px 16px;
+      padding: 10px 14px;
       background: transparent;
       color: var(--muted);
       font: inherit;
       font-weight: 700;
       cursor: pointer;
-      transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+      white-space: nowrap;
+      flex: 0 0 auto;
+      transition: background 160ms ease, color 160ms ease;
     }
 
     .view-tab:hover {
@@ -180,30 +197,68 @@
       grid-column: 1 / -1;
     }
 
-    body[data-active-view="habit"] .grid,
-    body[data-active-view="todo"] .grid,
-    body[data-active-view="publish"] .grid {
-      display: none;
+    /* 时间轴：隐藏复盘介绍区，导航下方直接接时间轴内容 */
+    body[data-active-view="timeline"] .hero {
+      display: none !important;
+    }
+
+    /* 次级页：清掉复盘介绍 + 主工作区，避免导航下方空一大截 */
+    body.is-embed-view .hero,
+    body.is-embed-view .grid {
+      display: none !important;
+      height: 0 !important;
+      max-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      overflow: hidden !important;
+      visibility: hidden !important;
+    }
+
+    body.is-embed-view .hero-actions {
+      margin-bottom: 10px !important;
+    }
+
+    body.is-embed-view .wrap {
+      padding-top: 12px;
+      padding-bottom: 24px;
     }
 
     .embedded-panel {
       display: none;
-      margin-top: 18px;
-      padding: 16px;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
     }
 
     body[data-active-view="habit"] .embedded-panel[data-view-section="habit"],
     body[data-active-view="todo"] .embedded-panel[data-view-section="todo"],
     body[data-active-view="publish"] .embedded-panel[data-view-section="publish"] {
-      display: block;
+      display: block !important;
+      margin-top: 10px !important;
+    }
+
+    body[data-active-view="publish"] .embedded-panel[data-view-section="publish"] {
+      padding: 18px 20px !important;
+      border: 1px solid rgba(184, 170, 148, 0.55) !important;
+      border-radius: 16px !important;
+      background: rgba(255, 253, 248, 0.96) !important;
+      box-shadow: var(--shadow) !important;
     }
 
     .embedded-panel-frame {
+      display: block;
       width: 100%;
-      min-height: 78vh;
+      min-height: 0;
+      height: 0;
       border: 0;
-      border-radius: 12px;
-      background: #fffdf9;
+      border-radius: 0;
+      background: transparent;
+      overflow: hidden;
+      vertical-align: top;
     }
 
     .publish-week-meta {
@@ -218,7 +273,7 @@
 
     .publish-kpi-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -228,11 +283,13 @@
       border-radius: 12px;
       background: #fff;
       padding: 10px 12px;
+      min-width: 0;
     }
 
     .publish-kpi-label {
       color: var(--muted);
       font-size: 12px;
+      line-height: 1.35;
     }
 
     .publish-kpi-value {
@@ -240,6 +297,7 @@
       font-size: 22px;
       font-weight: 700;
       color: var(--accent-ink);
+      line-height: 1.15;
     }
 
     .publish-table-wrap {
@@ -327,31 +385,40 @@
     }
 
     .timeline-week-summary {
-      margin-top: 16px;
+      margin-top: 12px;
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-radius: 10px;
       background: #fcf8f1;
-      padding: 14px 16px;
-      font-size: 14px;
-      line-height: 1.75;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.65;
       color: var(--ink);
     }
 
     .timeline-week-summary h4 {
-      margin: 0 0 8px;
-      font-size: 15px;
+      margin: 0 0 6px;
+      font-size: 14px;
       color: var(--accent-ink);
-    }
-
-    .timeline-field-hidden {
-      display: none !important;
     }
 
     .timeline-kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    body[data-active-view="timeline"] .publish-kpi-value {
+      font-size: 22px;
+    }
+
+    body[data-active-view="timeline"] .publish-detail {
+      max-height: 64vh;
+      font-size: 13px;
+    }
+
+    .timeline-field-hidden {
+      display: none !important;
     }
 
     .publish-detail {
@@ -439,6 +506,11 @@
       font-size: 11px;
       color: var(--muted);
       margin-top: 2px;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .publish-rule-banner {
@@ -514,14 +586,34 @@
     }
 
     .sleep-summary h4 {
-      margin: 0 0 10px;
+      margin: 0;
       font-size: 18px;
+    }
+
+    .sleep-summary.fold-panel > .fold-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 0;
+    }
+
+    .sleep-summary.fold-panel[data-collapsed="0"] > .fold-head {
+      margin-bottom: 10px;
+    }
+
+    .primary-workspace > .fold-panel.is-card-fold {
+      margin-bottom: 4px;
+    }
+
+    .primary-workspace > .fold-panel.is-card-fold + .sleep-summary {
+      margin-top: 14px;
     }
 
     .sleep-summary-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
     }
 
     .sleep-summary-item {
@@ -529,6 +621,7 @@
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.76);
       border: 1px solid rgba(184, 170, 148, 0.42);
+      min-width: 0;
     }
 
     .sleep-summary-label {
@@ -536,13 +629,15 @@
       color: var(--muted);
       margin-bottom: 6px;
       font-weight: 700;
+      line-height: 1.35;
     }
 
     .sleep-summary-value {
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 700;
-      line-height: 1.15;
+      line-height: 1.2;
       color: var(--accent-ink);
+      overflow-wrap: anywhere;
     }
 
     .sleep-goal-note {
@@ -608,7 +703,63 @@
       padding: 18px;
       border: 1px solid rgba(184, 170, 148, 0.52);
       border-radius: 14px;
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 253, 248, 0.88);
+    }
+
+    .fold-toggle {
+      flex-shrink: 0;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(184, 170, 148, 0.7);
+      background: #fffdf8;
+      color: var(--accent-ink);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .fold-toggle:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .fold-head-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .fold-panel[data-collapsed="1"] > .fold-body {
+      display: none;
+    }
+
+    .fold-panel.is-card-fold {
+      margin: 0;
+    }
+
+    .fold-panel.is-card-fold + .fold-panel.is-card-fold {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(184, 170, 148, 0.45);
+    }
+
+    .fold-panel.is-card-fold .fold-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 0;
+    }
+
+    .fold-panel.is-card-fold[data-collapsed="0"] .fold-head {
+      margin-bottom: 12px;
+    }
+
+    .fold-panel.is-card-fold .fold-head h2 {
+      margin: 0;
     }
 
     .subcard-head {
@@ -659,13 +810,97 @@
       padding-bottom: 16px;
     }
 
+    .habit-column-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .habit-column-head h4 {
+      margin: 0;
+    }
+
+    .habit-add-btn {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(120, 98, 70, 0.45);
+      border-radius: 10px;
+      background: #fff8ef;
+      color: #5c4730;
+      font-size: 22px;
+      line-height: 1;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+    }
+
+    .habit-add-btn:hover {
+      background: #fff1dc;
+      border-color: rgba(120, 98, 70, 0.7);
+    }
+
+    .habit-add-btn:active {
+      transform: translateY(1px);
+    }
+
     .habit-checklist {
+      display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
       align-items: stretch;
     }
 
     .habit-checklist .item {
-      min-height: 62px;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 8px;
+      min-height: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .habit-checklist .item > span:nth-of-type(1) {
+      font-size: 14px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .habit-checklist .item.done {
+      background: var(--accent-soft);
+      border-color: rgba(47, 111, 105, 0.28);
+    }
+
+    .habit-checklist .item.done > span:nth-of-type(1) {
+      color: var(--accent-ink);
+      font-weight: 650;
+    }
+
+    .habit-checklist .item {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+
+    .habit-checklist .item.habit-dragging {
+      opacity: 0.72;
+      transform: scale(1.02);
+      box-shadow: 0 10px 22px rgba(52, 43, 31, 0.14);
+      border-color: rgba(47, 111, 105, 0.45);
+      cursor: grabbing;
+      z-index: 2;
+    }
+
+    .habit-checklist .item.habit-drop-target {
+      border-color: var(--accent);
+      background: rgba(47, 111, 105, 0.08);
+    }
+
+    .habit-checklist .habit-counter,
+    .habit-checklist input[type="checkbox"] {
+      touch-action: manipulation;
     }
 
     .habit-count-wrap {
@@ -844,32 +1079,33 @@
 
     .report-shell {
       display: grid;
-      gap: 28px;
+      gap: 14px;
     }
 
     .report-head {
-      padding-bottom: 18px;
-      border-bottom: 1px solid rgba(184, 170, 148, 0.62);
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(184, 170, 148, 0.55);
     }
 
     .report-kicker {
-      margin: 0 0 10px;
-      font-size: 13px;
-      letter-spacing: 0.16em;
+      margin: 0 0 6px;
+      font-size: 11px;
+      letter-spacing: 0.12em;
       color: var(--amber);
       text-transform: uppercase;
     }
 
     .report-title {
       margin: 0;
-      font-size: clamp(34px, 5vw, 58px);
-      line-height: 1.04;
-      font-weight: 800;
+      font-size: clamp(22px, 2.6vw, 28px);
+      line-height: 1.2;
+      font-weight: 750;
+      letter-spacing: -0.02em;
     }
 
     .report-date {
-      margin-top: 16px;
-      font-size: 18px;
+      margin-top: 6px;
+      font-size: 13px;
       color: var(--muted);
     }
 
@@ -877,11 +1113,11 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 0;
-      border: 1px solid rgba(184, 170, 148, 0.58);
-      background: rgba(255,255,255,0.84);
-      box-shadow: 0 10px 22px rgba(52, 43, 31, 0.07);
+      border: 1px solid rgba(184, 170, 148, 0.5);
+      background: rgba(255,255,255,0.9);
+      box-shadow: none;
       position: relative;
-      border-radius: 12px;
+      border-radius: 10px;
       overflow: hidden;
     }
 
@@ -891,13 +1127,13 @@
       left: 0;
       top: 0;
       bottom: 0;
-      width: 6px;
+      width: 4px;
       background: var(--accent);
     }
 
     .report-summary-item {
-      padding: 28px 20px 24px 30px;
-      text-align: center;
+      padding: 12px 10px 12px 14px;
+      text-align: left;
       position: relative;
     }
 
@@ -905,43 +1141,45 @@
       content: "";
       position: absolute;
       left: 0;
-      top: 24px;
-      bottom: 24px;
+      top: 12px;
+      bottom: 12px;
       width: 1px;
-      background: rgba(184, 170, 148, 0.62);
+      background: rgba(184, 170, 148, 0.5);
     }
 
     .report-summary-value {
-      font-size: clamp(42px, 5vw, 62px);
-      line-height: 1;
-      color: var(--accent);
-      font-weight: 800;
+      font-size: clamp(20px, 2.4vw, 24px);
+      line-height: 1.15;
+      color: var(--accent-ink);
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
     }
 
     .report-summary-label {
-      margin-top: 8px;
-      font-size: 15px;
+      margin-top: 4px;
+      font-size: 12px;
       color: var(--muted);
+      line-height: 1.35;
     }
 
     .report-section {
       display: grid;
-      gap: 18px;
+      gap: 10px;
     }
 
     .report-section-title {
       display: flex;
       align-items: center;
-      gap: 14px;
-      font-size: 18px;
+      gap: 8px;
+      font-size: 15px;
       font-weight: 700;
       color: var(--ink);
     }
 
     .report-section-title::before {
       content: "";
-      width: 6px;
-      height: 32px;
+      width: 4px;
+      height: 16px;
       background: var(--amber);
       border-radius: 2px;
       flex: 0 0 auto;
@@ -949,8 +1187,8 @@
 
     .report-timeline {
       display: grid;
-      gap: 18px;
-      padding-left: 28px;
+      gap: 10px;
+      padding-left: 18px;
       position: relative;
     }
 
@@ -1022,39 +1260,41 @@
 
     .report-metrics {
       display: grid;
-      gap: 18px;
-      padding: 22px;
-      border: 1px solid rgba(184, 170, 148, 0.58);
-      background: rgba(255,255,255,0.84);
-      box-shadow: 0 10px 22px rgba(52, 43, 31, 0.07);
-      border-radius: 12px;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid rgba(184, 170, 148, 0.5);
+      background: rgba(255,255,255,0.92);
+      box-shadow: none;
+      border-radius: 10px;
     }
 
     .report-metric-row {
       display: grid;
-      gap: 8px;
+      gap: 6px;
     }
 
     .report-metric-head {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .report-metric-name {
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 650;
     }
 
     .report-metric-value {
-      font-size: 28px;
+      font-size: 15px;
       font-weight: 700;
-      color: var(--accent);
+      color: var(--accent-ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .report-metric-bar {
-      height: 16px;
+      height: 8px;
       border-radius: 999px;
       background: #efe7d8;
       overflow: hidden;
@@ -1068,57 +1308,57 @@
     }
 
     .report-metric-note {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
-      line-height: 1.6;
+      line-height: 1.5;
     }
 
     .timer-panel {
       display: grid;
-      grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.2fr);
-      gap: 14px;
+      grid-template-columns: minmax(140px, 0.55fr) minmax(0, 1.45fr);
+      gap: 12px;
       align-items: stretch;
-      margin: 16px 0;
-      padding: 16px;
-      border: 1px solid rgba(47, 111, 105, 0.22);
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(232, 242, 239, 0.92), rgba(255, 253, 248, 0.94));
+      margin: 8px 0 12px;
+      padding: 12px;
+      border: 1px solid rgba(47, 111, 105, 0.18);
+      border-radius: 12px;
+      background: rgba(255, 253, 248, 0.96);
     }
 
     .timer-readout {
       display: grid;
       align-content: center;
-      gap: 8px;
-      padding: 16px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.76);
+      gap: 4px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.86);
       border: 1px solid rgba(184, 170, 148, 0.42);
     }
 
     .timer-readout-label {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--muted);
     }
 
     .timer-readout-value {
-      font-size: 40px;
+      font-size: 28px;
       line-height: 1;
-      font-weight: 800;
+      font-weight: 750;
       color: var(--accent-ink);
       font-variant-numeric: tabular-nums;
     }
 
     .timer-readout-note {
-      font-size: 12px;
-      line-height: 1.5;
+      font-size: 11px;
+      line-height: 1.45;
       color: var(--muted);
     }
 
     .timer-form {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+      gap: 8px;
       align-content: start;
     }
 
@@ -1128,10 +1368,17 @@
 
     .timer-actions {
       grid-column: 1 / -1;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
       align-items: center;
+    }
+
+    .timer-actions .btn {
+      width: 100%;
+      min-height: 40px;
+      font-size: 13px;
+      padding: 0 8px;
     }
 
     .timer-status {
@@ -1483,11 +1730,12 @@
     .mobile-sync-bar .btn {
       flex: 1;
       min-height: 46px;
-      font-size: 15px;
+      font-size: 14px;
+      padding: 0 8px;
     }
 
     .mobile-sync-bar .btn-primary {
-      flex: 1.35;
+      flex: 1.15;
     }
 
     .mobile-sync-status {
@@ -1506,14 +1754,16 @@
       .two-col,
       .task-board,
       .task-board-wide-left,
-      .habit-checklist,
       .today-task-grid,
       .timer-panel,
-      .stats-grid,
-      .publish-kpi-grid,
       .publish-layout,
       .timeline-editor-item {
         grid-template-columns: 1fr;
+      }
+      /* 发布 KPI：窄屏也保持多列，不要一行一个 */
+      .publish-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
       }
       .publish-layout { display: block; }
       .wrap { padding: 16px 12px 36px; }
@@ -1523,12 +1773,86 @@
       .view-switch { width: 100%; overflow-x: auto; justify-content: flex-start; }
       .view-tab { white-space: nowrap; }
       .publish-week-meta { flex-direction: column; align-items: flex-start; }
-      .sleep-summary-grid { grid-template-columns: 1fr; }
-      .report-summary { grid-template-columns: 1fr; }
-      .report-summary-item + .report-summary-item::before { display: none; }
+      /* 作息四格：窄屏两列，宽屏四列；不要单列占满一行 */
+      .sleep-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .sleep-summary-item {
+        padding: 10px 12px;
+      }
+      .sleep-summary-label {
+        font-size: 12px;
+      }
+      .sleep-summary-value {
+        font-size: 18px;
+      }
+      .report-summary {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .report-summary-item {
+        padding: 10px 8px 10px 12px;
+        text-align: left;
+      }
+      .report-summary-item + .report-summary-item::before {
+        display: block;
+        top: 10px;
+        bottom: 10px;
+      }
+      .timer-panel {
+        grid-template-columns: 1fr;
+      }
+      .timer-actions {
+        grid-template-columns: 1fr;
+      }
+      body[data-active-view="timeline"] .timer-actions {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      body[data-active-view="timeline"] .timer-actions .btn {
+        min-height: 38px;
+        font-size: 12px;
+      }
+      body[data-active-view="timeline"] .timeline-layout {
+        display: block;
+      }
+      body[data-active-view="timeline"] .publish-kpi-value {
+        font-size: 20px;
+      }
+
+      /* 复盘三指标始终一行三个小方块，不改成单列 */
+      .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .stat-card {
+        padding: 12px 10px;
+        text-align: center;
+        min-height: 96px;
+      }
+      .stat-label {
+        font-size: 11px;
+        margin-bottom: 8px;
+      }
+      .stat-value {
+        font-size: 24px;
+      }
+      .stat-note {
+        display: none;
+      }
     }
 
     @media (max-width: 720px) {
+      .publish-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .publish-kpi {
+        padding: 8px 10px;
+      }
+      .publish-kpi-value {
+        font-size: 20px;
+      }
+
       body[data-mobile="1"] .wrap {
         padding: 12px 10px 108px;
       }
@@ -1589,6 +1913,21 @@
       body[data-mobile="1"] label {
         font-size: 13px;
       }
+
+      body[data-mobile="1"] .subcard-head {
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+
+      body[data-mobile="1"] .fold-head-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      body[data-mobile="1"] .fold-toggle {
+        min-height: 40px;
+        margin-left: auto;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1603,20 +1942,6 @@
 </head>
 <body data-active-view="review">
   <div class="wrap">
-    <section class="hero">
-      <div class="badge">晚间复盘</div>
-      <div class="badge">Obsidian 输出</div>
-      <div class="badge">苹果日历备注文案</div>
-      <h1>一键复盘勾选面板</h1>
-      <p>上方切换两个工作区：复盘面板负责今天事项、明日承接和文字复盘；时间轴面板负责真实时间块、本周时间分布与精力汇总。</p>
-      <div class="hero-mobile" id="hero-mobile-hint" hidden>
-        <strong>手机晚间复盘（个人版）：</strong>电脑开着面板服务时，同一 Wi‑Fi 用 Safari 打开
-        <a id="hero-mobile-url" href="#" target="_blank" rel="noopener noreferrer"></a>
-        。填完后点底部「同步到 Obsidian」，会直接写入本地日记本。出门不在同一网络时，用「启动手机远程访问」脚本。
-      </div>
-      <div class="hero-meta" id="hero-life-meta"></div>
-    </section>
-
     <div class="hero-actions">
       <nav class="view-switch" aria-label="面板切换">
         <button class="view-tab active" type="button" data-view-target="review">复盘面板</button>
@@ -1627,9 +1952,28 @@
       </nav>
     </div>
 
+    <section class="hero">
+      <div class="badge">晚间复盘</div>
+      <div class="badge">Obsidian 输出</div>
+      <div class="badge">苹果日历备注文案</div>
+      <h1>一键复盘勾选面板</h1>
+      <p>顶部切换工作区：复盘面板负责今天事项、明日承接和文字复盘；时间轴面板负责真实时间块、本周时间分布与精力汇总。</p>
+      <div class="hero-mobile" id="hero-mobile-hint" hidden>
+        <strong>手机晚间复盘（个人版）：</strong>电脑开着面板服务时，同一 Wi‑Fi 用 Safari 打开
+        <a id="hero-mobile-url" href="#" target="_blank" rel="noopener noreferrer"></a>
+        。填完后点底部「全部同步」，会写入本地 Obsidian 日记本并同步苹果日历。出门不在同一网络时，用「启动手机远程访问」脚本。
+      </div>
+      <div class="hero-meta" id="hero-life-meta"></div>
+    </section>
+
     <div class="grid">
       <section class="card primary-workspace">
-        <h2>基础信息</h2>
+        <div class="fold-panel is-card-fold" data-fold-key="basic-info" data-collapsed="0">
+          <div class="fold-head">
+            <h2>基础信息</h2>
+            <button class="fold-toggle" type="button" aria-expanded="true">收起</button>
+          </div>
+          <div class="fold-body">
         <div class="two-col">
           <div>
             <label for="date">日期</label>
@@ -1683,9 +2027,15 @@
             <input id="calendar-end" type="time">
           </div>
         </div>
+          </div>
+        </div>
 
-        <div class="sleep-summary" data-view-section="review">
-          <h4>作息追踪</h4>
+        <div class="sleep-summary fold-panel" data-view-section="review" data-fold-key="sleep-track" data-collapsed="0">
+          <div class="fold-head">
+            <h4>作息追踪</h4>
+            <button class="fold-toggle" type="button" aria-expanded="true">收起</button>
+          </div>
+          <div class="fold-body">
           <div class="sleep-summary-grid">
             <div class="sleep-summary-item">
               <div class="sleep-summary-label">夜间睡眠</div>
@@ -1700,12 +2050,13 @@
               <div class="sleep-summary-value" id="sleep-total-duration">待计算</div>
             </div>
             <div class="sleep-summary-item">
-              <div class="sleep-summary-label">是否符合早睡早起</div>
+              <div class="sleep-summary-label">早睡早起</div>
               <div class="sleep-summary-value" id="sleep-goal-short">待判断</div>
             </div>
           </div>
           <div class="sleep-goal-note">目标：前一晚 24:00 前入睡，当天 10:00 前醒来。若你是凌晨才睡，例如 07:55，请填在“入睡时间”；中午 12:34 起床，请填在“醒来时间”。午觉不填也没关系；如果填了，系统会自动计入全天总睡眠。</div>
           <div class="sleep-goal-status" id="sleep-goal-status">等待填写作息数据</div>
+          </div>
         </div>
 
         <div class="stats-grid">
@@ -1834,21 +2185,26 @@
             </div>
           </section>
 
-          <section class="subcard" data-view-section="review">
+          <section class="subcard fold-panel" data-view-section="review" data-fold-key="today-console" data-collapsed="0">
             <div class="subcard-head tight-top">
               <div>
                 <h3>今日总控台</h3>
                 <p>先看今天有哪些必须处理的事，再决定哪些真正应该带到明天。</p>
               </div>
-              <div>
+              <div class="fold-head-actions">
                 <span class="summary-chip">今天</span>
                 <span class="summary-chip">执行层</span>
+                <button class="fold-toggle" type="button" aria-expanded="true">收起</button>
               </div>
             </div>
+            <div class="fold-body">
             <div class="task-board task-board-wide-left">
               <div class="task-column">
-                <h4>习惯勾选</h4>
-                <p>这一列只放每天重复出现的固定动作。发公众号：长文/产品文与<strong>生活贴图（养号 2 条/天）</strong>可合并填总数，或在今日事项写「贴图×2」。</p>
+                <div class="habit-column-head">
+                  <h4>习惯勾选</h4>
+                  <button class="habit-add-btn" id="habit-add" type="button" title="添加习惯" aria-label="添加习惯">+</button>
+                </div>
+                <p>主线优先：网站内页 + 外链（一天至少 10 条）。渠道只留 YouTube / Twitter / Threads。两列点选，勾上即完成；长按可拖动调整顺序。点右上角 + 可自建习惯，会同步到习惯追踪日历。</p>
                 <div id="habit-list" class="checklist habit-checklist"></div>
                 <div id="habit-stats" class="habit-stats-bar"></div>
                 <button class="archived-habits-toggle" id="archived-habits-toggle" type="button">📁 历史习惯记录（已归档）▸</button>
@@ -1878,19 +2234,22 @@
                 </div>
               </div>
             </div>
+            </div>
           </section>
 
-          <section class="subcard" data-view-section="review">
+          <section class="subcard fold-panel" data-view-section="review" data-fold-key="tomorrow-desk" data-collapsed="0">
             <div class="subcard-head tight-top">
               <div>
                 <h3>明日承接台</h3>
                 <p>先决定哪些任务值得进入明天，再决定它们是保留、降级，还是移出当前池。</p>
               </div>
-              <div>
+              <div class="fold-head-actions">
                 <span class="summary-chip">明天</span>
                 <span class="summary-chip">承接层</span>
+                <button class="fold-toggle" type="button" aria-expanded="true">收起</button>
               </div>
             </div>
+            <div class="fold-body">
             <div class="task-board task-board-vertical">
               <div class="task-column planner-column">
                 <h4>明日重点 1~3 件</h4>
@@ -1909,19 +2268,22 @@
                 <div id="carryover-preview" class="carryover-stream"></div>
               </div>
             </div>
+            </div>
           </section>
 
-          <section class="subcard" data-view-section="review">
+          <section class="subcard fold-panel" data-view-section="review" data-fold-key="review-write" data-collapsed="0">
             <div class="subcard-head">
               <div>
                 <h3>复盘整理区</h3>
                 <p>这里承接你今天真实发生的事、留下的产出和最值得记住的判断，不用再硬拆成不顺手的小格子。</p>
               </div>
-              <div>
+              <div class="fold-head-actions">
                 <span class="summary-chip">复盘</span>
                 <span class="summary-chip">整理层</span>
+                <button class="fold-toggle" type="button" aria-expanded="true">收起</button>
               </div>
             </div>
+            <div class="fold-body">
             <div class="field-row">
           <div>
             <label for="done-text">1. 今日经过 + 感受</label>
@@ -1944,6 +2306,7 @@
             <textarea id="success-text" class="mini" placeholder="今天做成了什么、留下了什么成果、扛住了什么？成果物和值得夸自己的小事，都写在这里。"></textarea>
           </div>
             </div>
+            </div>
           </section>
         </div>
 
@@ -1959,19 +2322,46 @@
       </section>
 
       <section class="card" data-view-section="review">
-        <h2>Obsidian 复盘文本</h2>
-        <div id="markdown-output" class="output"></div>
-        <div class="controls">
-          <button class="btn btn-primary" id="copy-markdown" type="button">复制复盘文本</button>
+        <div class="fold-panel is-card-fold" data-fold-key="obsidian-doc" data-collapsed="0">
+          <div class="fold-head">
+            <h2>Obsidian 复盘文本</h2>
+            <button class="fold-toggle" type="button" aria-expanded="true">收起</button>
+          </div>
+          <div class="fold-body">
+            <div id="markdown-output" class="output"></div>
+            <div class="controls">
+              <button class="btn btn-primary" id="copy-markdown" type="button">复制复盘文本</button>
+            </div>
+          </div>
         </div>
 
-        <h2 style="margin-top: 22px;">苹果日历备注文案</h2>
-        <div id="calendar-output" class="output"></div>
-        <div class="controls">
-          <button class="btn btn-primary" id="copy-calendar" type="button">复制日历备注</button>
+        <div class="fold-panel is-card-fold" data-fold-key="calendar-note" data-collapsed="0">
+          <div class="fold-head">
+            <h2>苹果日历备注文案</h2>
+            <button class="fold-toggle" type="button" aria-expanded="true">收起</button>
+          </div>
+          <div class="fold-body">
+            <div id="calendar-output" class="output"></div>
+            <div class="controls">
+              <button class="btn btn-primary" id="copy-calendar" type="button">复制日历备注</button>
+            </div>
+            <p class="tips">点「全部同步 / 苹果日历」会把这段写入苹果日历备注；也可先复制再粘贴。</p>
+          </div>
         </div>
 
-        <p class="tips">这个版本先解决“勾选 + 整理 + 复制”的环节。你后续如果要，我可以再把它继续接成“点一下就自动写入苹果日历”的版本。</p>
+        <div class="fold-panel is-card-fold" data-fold-key="planet-checkin" data-collapsed="0">
+          <div class="fold-head">
+            <h2>星球打卡文案</h2>
+            <button class="fold-toggle" type="button" aria-expanded="true">收起</button>
+          </div>
+          <div class="fold-body">
+            <div id="planet-output" class="output"></div>
+            <div class="controls">
+              <button class="btn btn-primary" id="copy-planet" type="button">复制星球打卡文案</button>
+            </div>
+            <p class="tips">专供 Coco 星球打卡：含人生时间状态、今日完成、经过+感受、悦己、宇宙消息、成功日记；不含明日重点、作息、未完成。</p>
+          </div>
+        </div>
       </section>
     </div>
     </div>
@@ -1996,7 +2386,7 @@
 
     <section class="card embedded-panel" data-view-section="publish">
       <h2>发布管理</h2>
-      <p class="tips">从每日复盘习惯与事项自动汇总。保存复盘后会同步更新 <code>05_发布管理/周发布对账-*.md</code> 报告。</p>
+      <p class="tips">从每日复盘习惯与事项自动汇总。保存复盘后会同步更新 <code>05_发布与数据/01_发布管理/周发布对账-*.md</code>。</p>
       <div class="publish-toolbar">
         <div class="publish-week-nav">
           <button class="btn btn-secondary" id="publish-week-prev" type="button">上一周</button>
@@ -2007,7 +2397,7 @@
         <button class="btn btn-secondary" id="publish-week-refresh" type="button">刷新并同步报告</button>
       </div>
       <div class="publish-rule-banner" id="publish-rule-banner">
-        <strong>公众号贴图养号：</strong>生活类贴图 <strong>每天 2 条</strong>（一周 14 条），与长文/产品文分开记；近期流量偏低，贴图需单独养号。详见 <code>05_发布管理/发布频率底线.md</code>。
+        <strong>当前主线：推特。</strong>YouTube / Threads 作出海配套；公众号只写文章、有空再发（周目标 2）；公众号贴图已停做。详见 <code>05_发布与数据/01_发布管理/发布频率底线.md</code>。
       </div>
       <div class="publish-kpi-grid" id="publish-kpi-grid"></div>
       <div class="publish-layout">
@@ -2073,6 +2463,21 @@
       next.headers = withAuthHeaders(options.headers || {});
       return fetch(url, next);
     }
+    async function apiJson(url, options = {}) {
+      const response = await apiFetch(url, options);
+      const raw = await response.text();
+      let result = null;
+      try {
+        result = raw ? JSON.parse(raw) : null;
+      } catch (_error) {
+        const snippet = (raw || "").replace(/\s+/g, " ").trim().slice(0, 80);
+        throw new Error(snippet ? `接口返回了非 JSON：${snippet}` : `接口异常（HTTP ${response.status}）`);
+      }
+      if (!response.ok || (result && result.ok === false)) {
+        throw new Error((result && result.error) || `请求失败（HTTP ${response.status}）`);
+      }
+      return result;
+    }
     function isPhoneViewport() {
       return window.matchMedia("(max-width: 720px)").matches;
     }
@@ -2086,50 +2491,112 @@
     }
     syncMobileChrome();
     window.addEventListener("resize", syncMobileChrome);
+
+    const FOLD_STORAGE_KEY = "review-panel-fold-state-v1";
+    function readFoldState() {
+      try {
+        return JSON.parse(localStorage.getItem(FOLD_STORAGE_KEY) || "{}") || {};
+      } catch (_error) {
+        return {};
+      }
+    }
+    function writeFoldState(state) {
+      try {
+        localStorage.setItem(FOLD_STORAGE_KEY, JSON.stringify(state));
+      } catch (_error) {}
+    }
+    function applyFoldPanel(panel, collapsed) {
+      panel.dataset.collapsed = collapsed ? "1" : "0";
+      const toggle = panel.querySelector(":scope > .subcard-head .fold-toggle, :scope > .fold-head .fold-toggle");
+      if (!toggle) return;
+      toggle.textContent = collapsed ? "展开" : "收起";
+      toggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    }
+    function initFoldPanels() {
+      const saved = readFoldState();
+      const preferCollapsed = isPhoneViewport();
+      document.querySelectorAll(".fold-panel[data-fold-key]").forEach((panel) => {
+        const key = panel.dataset.foldKey;
+        const hasSaved = Object.prototype.hasOwnProperty.call(saved, key);
+        const collapsed = hasSaved ? Boolean(saved[key]) : preferCollapsed;
+        applyFoldPanel(panel, collapsed);
+        const toggle = panel.querySelector(":scope > .subcard-head .fold-toggle, :scope > .fold-head .fold-toggle");
+        if (!toggle || toggle.dataset.foldBound === "1") return;
+        toggle.dataset.foldBound = "1";
+        toggle.addEventListener("click", () => {
+          const next = panel.dataset.collapsed !== "1";
+          applyFoldPanel(panel, next);
+          const state = readFoldState();
+          state[key] = next;
+          writeFoldState(state);
+        });
+      });
+    }
+    initFoldPanels();
+
     const defaultHabits = [
       "AI 学习",
-      "占星学习·第1节",
-      "占星学习·第2节",
+      "网站优化内页 × 1",
+      "上外链",
       "Coco 星球打卡",
-      "微信读书 10 分钟",
+      "背单词",
+      "练习口语",
+      "YouTube",
+      "Twitter",
+      "Threads",
       "发公众号",
       "录视频",
-      "发抖音",
       "发朋友圈",
-      "B站",
-      "小宇宙",
-      "发推特",
-      "发视频号",
-      "微博",
-      "发小红书",
+      "微信读书 10 分钟",
       "发布笔记数据统计",
       "日行一善",
       "12点睡觉",
       "10点前起床"
     ];
+    let customHabitNames = [];
 
     const countableHabits = new Set([
+      "上外链",
+      "YouTube",
+      "Twitter",
+      "Threads",
       "发公众号",
-      "B站",
-      "小宇宙",
-      "发推特",
-      "发抖音",
       "录视频",
-      "发视频号",
-      "微博",
-      "发朋友圈",
-      "发小红书"
+      "发朋友圈"
     ]);
 
     const habitLegacyAliases = {
       "发抖音（测试同步）": "发抖音",
       "微博（测试同步）": "微博",
+      "发推特": "Twitter",
+      "发twitter": "Twitter",
+      "发 Twitter": "Twitter",
+      "发youtube": "YouTube",
+      "发 YouTube": "YouTube",
+      "发threads": "Threads",
+      "发 Threads": "Threads",
+      "网站优化内页": "网站优化内页 × 1",
+      "网站优化内页x1": "网站优化内页 × 1",
+      "网站优化内页×1": "网站优化内页 × 1",
+      "外链": "上外链",
       "视频日记": "视频日记",
       "Instagram": "Instagram",
       "泡脚": "泡脚"
     };
 
-    const archivedHabits = ["Instagram", "泡脚", "视频日记"];
+    const archivedHabits = [
+      "占星学习·第1节",
+      "占星学习·第2节",
+      "发抖音",
+      "B站",
+      "小宇宙",
+      "发视频号",
+      "微博",
+      "发小红书",
+      "Instagram",
+      "泡脚",
+      "视频日记"
+    ];
     const birthAnchor = "2001-04-28";
     const moonMonthThemes = {
       1: { name: "磁性月", question: "我的目的是什么？" },
@@ -2158,7 +2625,7 @@
     const activeTimerStorageKey = "reviewTimelineActiveTimer";
 
     const state = {
-      habits: defaultHabits.map(name => ({ name, done: false, count: 0 })),
+      habits: orderedHabitNames().map(name => ({ name, done: false, count: 0 })),
       _archivedHabitsSnapshot: [],
       lifeMeta: null,
       tasks: [],
@@ -2184,6 +2651,7 @@
     const reportDateLine = document.getElementById("report-date-line");
     const markdownOutput = document.getElementById("markdown-output");
     const calendarOutput = document.getElementById("calendar-output");
+    const planetOutput = document.getElementById("planet-output");
     const syncStatus = document.getElementById("sync-status");
     const statTaskTotal = document.getElementById("stat-task-total");
     const statTaskDone = document.getElementById("stat-task-done");
@@ -2231,6 +2699,60 @@
         ? (reviewPublicDemo.frameSources?.todo || "./todo-hub.html?demo=1")
         : "/todo-hub.html";
     }
+
+    function syncEmbeddedFrameHeight(frame) {
+      if (!frame) return;
+      try {
+        const doc = frame.contentDocument;
+        if (!doc || !doc.body) return;
+        const height = Math.max(
+          doc.body.scrollHeight || 0,
+          doc.documentElement?.scrollHeight || 0,
+          480
+        );
+        frame.style.height = `${height}px`;
+      } catch (_error) {
+        // 跨域时忽略
+      }
+    }
+
+    function bindEmbeddedFrameHeight(frame) {
+      if (!frame) return;
+      const sync = () => syncEmbeddedFrameHeight(frame);
+      if (frame.dataset.heightBound === "1") {
+        sync();
+        return;
+      }
+      frame.dataset.heightBound = "1";
+      frame.addEventListener("load", () => {
+        sync();
+        try {
+          const doc = frame.contentDocument;
+          if (!doc?.body) return;
+          if (typeof ResizeObserver !== "undefined") {
+            if (frame._heightObserver) frame._heightObserver.disconnect();
+            const observer = new ResizeObserver(sync);
+            observer.observe(doc.body);
+            frame._heightObserver = observer;
+          }
+        } catch (_error) {}
+        window.setTimeout(sync, 80);
+        window.setTimeout(sync, 320);
+      });
+    }
+
+    bindEmbeddedFrameHeight(habitCalendarFrame);
+    bindEmbeddedFrameHeight(todoHubFrame);
+    window.addEventListener("message", (event) => {
+      if (!event?.data || event.data.type !== "review-embed-height") return;
+      const frame = event.data.source === "todo"
+        ? todoHubFrame
+        : event.data.source === "habit"
+          ? habitCalendarFrame
+          : null;
+      if (!frame || typeof event.data.height !== "number") return;
+      frame.style.height = `${Math.max(480, Math.ceil(event.data.height))}px`;
+    });
 
     function todayISO() {
       const now = new Date();
@@ -2344,10 +2866,8 @@
       timelineWeekRange.textContent = `统计周：${weekStart} ～ ${daysInWeek(weekStart)[6]}`;
       if (timelineWeekDetailBoard) timelineWeekDetailBoard.textContent = "正在汇总本周数据…";
       if (timelineWeekSummaryText) timelineWeekSummaryText.textContent = "正在汇总…";
-      return apiFetch(`/api/timeline-week?weekStart=${encodeURIComponent(weekStart)}`)
-        .then(response => response.json())
+      return apiJson(`/api/timeline-week?weekStart=${encodeURIComponent(weekStart)}`)
         .then(result => {
-          if (!result.ok) throw new Error(result.error || "加载失败");
           latestTimelineWeekReport = result.report;
           const kpi = latestTimelineWeekReport.kpi || {};
           if (timelineWeekKpiGrid) {
@@ -2445,33 +2965,38 @@
     function renderPublishTable(report) {
       if (!report) return;
       const kpi = report.kpi || {};
-      const syncGap = Math.max(0, (kpi.syncTarget || 7) - (kpi.syncGroup || 0));
-      const stickerGap = Math.max(0, (kpi.wechatStickerTarget || 14) - (kpi.wechatSticker || 0));
+      const twitterTarget = kpi.twitterTarget || 7;
+      const channelTarget = kpi.channelTarget || kpi.syncTarget || 4;
+      const wechatTarget = kpi.wechatTarget || 2;
+      const momentsTarget = kpi.momentsTarget || 7;
+      const allTarget = kpi.allTarget || 13;
+      const twitterGap = Math.max(0, twitterTarget - (kpi.twitter || 0));
+      const channelGap = Math.max(0, channelTarget - (kpi.channelGroup || kpi.syncGroup || 0));
       publishKpiGrid.innerHTML = `
         <div class="publish-kpi">
-          <div class="publish-kpi-label">公众号长文等（目标 7）</div>
+          <div class="publish-kpi-label">推特（主渠道 · 目标 ${twitterTarget}）</div>
+          <div class="publish-kpi-value">${kpi.twitter || 0}</div>
+          <div class="publish-kpi-sub">${twitterGap > 0 ? `还差 ${twitterGap}` : "已达标"}｜习惯勾选「Twitter」条数</div>
+        </div>
+        <div class="publish-kpi">
+          <div class="publish-kpi-label">出海配套（目标 ${channelTarget}）</div>
+          <div class="publish-kpi-value">${kpi.channelGroup || kpi.syncGroup || 0}</div>
+          <div class="publish-kpi-sub">YouTube + Threads｜已定时 ${kpi.channelScheduled || kpi.syncScheduled || 0}${channelGap > 0 ? `｜还差 ${channelGap}` : ""}</div>
+        </div>
+        <div class="publish-kpi">
+          <div class="publish-kpi-label">公众号文章（目标 ${wechatTarget}）</div>
           <div class="publish-kpi-value">${kpi.wechat || 0}</div>
-          <div class="publish-kpi-sub">含产品文/科普/长文等</div>
+          <div class="publish-kpi-sub">只算长文；贴图已停做</div>
         </div>
         <div class="publish-kpi">
-          <div class="publish-kpi-label">贴图·生活类（目标 14）</div>
-          <div class="publish-kpi-value">${kpi.wechatSticker || 0}</div>
-          <div class="publish-kpi-sub">每天 ${kpi.wechatStickerDailyTarget || 2} 条${stickerGap > 0 ? `｜还差 ${stickerGap}` : "｜已达标"}</div>
-        </div>
-        <div class="publish-kpi">
-          <div class="publish-kpi-label">同步平台合计（目标 7）</div>
-          <div class="publish-kpi-value">${kpi.syncGroup || 0}</div>
-          <div class="publish-kpi-sub">B站+小宇宙+Ins+推特+抖音+微博+小红书｜已定时 ${kpi.syncScheduled || 0}</div>
-        </div>
-        <div class="publish-kpi">
-          <div class="publish-kpi-label">全平台合计（目标 ≥ 15）</div>
+          <div class="publish-kpi-label">主线合计（目标 ≥ ${allTarget}）</div>
           <div class="publish-kpi-value">${kpi.allExceptMoments || 0}</div>
-          <div class="publish-kpi-sub">含朋友圈总条数 ${kpi.grandTotal || 0}</div>
+          <div class="publish-kpi-sub">推特 + YouTube + Threads + 公众号等（不含朋友圈）</div>
         </div>
         <div class="publish-kpi">
-          <div class="publish-kpi-label">朋友圈（目标 28）</div>
+          <div class="publish-kpi-label">朋友圈（目标 ${momentsTarget}）</div>
           <div class="publish-kpi-value">${kpi.moments || 0}</div>
-          <div class="publish-kpi-sub">${syncGap > 0 ? `同步平台还差 ${syncGap}` : "同步平台已达标"}</div>
+          <div class="publish-kpi-sub">含朋友圈总发布 ${kpi.grandTotal || 0}</div>
         </div>
         <div class="publish-kpi">
           <div class="publish-kpi-label">本周录制视频</div>
@@ -2481,17 +3006,21 @@
       `;
 
       const weekStart = report.weekStart;
-      publishTableBody.innerHTML = (report.rows || []).map(row => {
+      const activeRows = (report.rows || []).filter((row) => row.role !== "archived" || row.total > 0 || row.scheduled > 0);
+      publishTableBody.innerHTML = activeRows.map(row => {
         const gap = row.gap;
-        const status = gap === null || gap === undefined
-          ? "测试同步"
-          : gap <= 0
-            ? `<span class="publish-gap-ok">已达标</span>`
-            : `<span class="publish-gap-miss">还差 ${gap}</span>`;
+        const status = row.role === "archived"
+          ? "已停更"
+          : gap === null || gap === undefined
+            ? "观察"
+            : gap <= 0
+              ? `<span class="publish-gap-ok">已达标</span>`
+              : `<span class="publish-gap-miss">还差 ${gap}</span>`;
+        const targetLabel = row.weeklyTarget ?? (row.role === "archived" ? "停更" : "观察");
         return `
           <tr>
             <td>${row.label}</td>
-            <td>${row.weeklyTarget ?? "测试"}</td>
+            <td>${targetLabel}</td>
             <td>${row.recorded}</td>
             <td>${row.scheduled}</td>
             <td><input class="publish-adjust-input" type="number" min="0" value="${row.manual}" data-role="publish-manual-adjust" data-week="${weekStart}" data-key="${row.key}"></td>
@@ -2502,13 +3031,13 @@
       }).join("");
 
       const reminders = [];
-      if ((kpi.wechat || 0) < 7) reminders.push(`公众号还差 ${7 - (kpi.wechat || 0)} 条`);
-      if ((kpi.syncGroup || 0) < 7) reminders.push(`同步平台合计还差 ${7 - (kpi.syncGroup || 0)} 条`);
-      if ((kpi.allExceptMoments || 0) < 15) reminders.push(`全平台（不含朋友圈）还差 ${15 - (kpi.allExceptMoments || 0)} 条`);
-      if ((kpi.moments || 0) < 28) reminders.push(`朋友圈还差 ${28 - (kpi.moments || 0)} 条`);
-      if ((kpi.wechatSticker || 0) < (kpi.wechatStickerTarget || 14)) {
-        reminders.push(`公众号生活贴图还差 ${(kpi.wechatStickerTarget || 14) - (kpi.wechatSticker || 0)} 条（每天 ${kpi.wechatStickerDailyTarget || 2} 条）`);
+      if ((kpi.twitter || 0) < twitterTarget) reminders.push(`推特还差 ${twitterTarget - (kpi.twitter || 0)} 条`);
+      if ((kpi.channelGroup || kpi.syncGroup || 0) < channelTarget) {
+        reminders.push(`出海配套（YouTube+Threads）还差 ${channelTarget - (kpi.channelGroup || kpi.syncGroup || 0)} 条`);
       }
+      if ((kpi.wechat || 0) < wechatTarget) reminders.push(`公众号文章还差 ${wechatTarget - (kpi.wechat || 0)} 篇`);
+      if ((kpi.allExceptMoments || 0) < allTarget) reminders.push(`主线合计还差 ${allTarget - (kpi.allExceptMoments || 0)} 条`);
+      if ((kpi.moments || 0) < momentsTarget) reminders.push(`朋友圈还差 ${momentsTarget - (kpi.moments || 0)} 条`);
       const mdNote = report.markdownPath
         ? `<br><span style="font-size:12px;color:var(--muted);">报告已同步：${escapeAttr(report.markdownPath)}</span>`
         : "";
@@ -2524,9 +3053,7 @@
       publishTableBody.innerHTML = `<tr><td colspan="7">正在汇总…</td></tr>`;
       if (publishDetailBoard) publishDetailBoard.textContent = "正在汇总…";
       try {
-        const response = await apiFetch(`/api/publish-week?weekStart=${encodeURIComponent(weekStart)}`);
-        const result = await response.json();
-        if (!response.ok || !result.ok) throw new Error(result.error || "加载失败");
+        const result = await apiJson(`/api/publish-week?weekStart=${encodeURIComponent(weekStart)}`);
         latestPublishReport = result.report;
         latestPublishReport.markdownPath = result.markdownPath || "";
         renderPublishTable(latestPublishReport);
@@ -2543,15 +3070,13 @@
       publishMonthLabel.textContent = `${month.slice(0, 4)}年${Number(month.slice(5))}月`;
       publishMonthBoard.innerHTML = "正在加载本月各周…";
       try {
-        const response = await apiFetch(`/api/publish-month?month=${encodeURIComponent(month)}`);
-        const result = await response.json();
-        if (!response.ok || !result.ok) throw new Error(result.error || "加载失败");
+        const result = await apiJson(`/api/publish-month?month=${encodeURIComponent(month)}`);
         const data = result.data;
         publishMonthBoard.innerHTML = (data.weeks || []).map(week => {
           const k = week.kpi || {};
           return `
             <details class="publish-month-week" ${week.weekStart === getPublishAnchorWeek() ? "open" : ""}>
-              <summary>第 ${week.weekIndex} 周（${week.weekStart} ～ ${week.weekEnd}）｜公众号 ${k.wechat || 0}/7｜同步 ${k.syncGroup || 0}/7｜总 ${k.grandTotal || 0} 条</summary>
+              <summary>第 ${week.weekIndex} 周（${week.weekStart} ～ ${week.weekEnd}）｜推特 ${k.twitter || 0}/${k.twitterTarget || 7}｜出海 ${k.channelGroup || k.syncGroup || 0}/${k.channelTarget || k.syncTarget || 4}｜公众号 ${k.wechat || 0}/${k.wechatTarget || 2}｜总 ${k.grandTotal || 0}</summary>
               <div class="publish-month-week-body">
                 全平台（不含朋友圈）${k.allExceptMoments || 0} 条；朋友圈 ${k.moments || 0} 条。
                 <button class="btn btn-secondary" type="button" data-role="publish-open-week" data-week="${week.weekStart}" style="margin-top:8px;">查看这一周</button>
@@ -2844,7 +3369,7 @@
           <div class="report-summary-label">个 · 时间块</div>
         </div>
         <div class="report-summary-item">
-          <div class="report-summary-value" style="font-size:18px;line-height:1.35;">${escapeHtml(topActivity ? topActivity.title : "待补")}</div>
+          <div class="report-summary-value">${escapeHtml(topActivity ? topActivity.title : "待补")}</div>
           <div class="report-summary-label">${topActivity ? `今日最重 · ${formatMinutes(topActivity.minutes)}` : "今天最重事项"}</div>
         </div>
       `;
@@ -2867,6 +3392,10 @@
         const isCountable = countableHabits.has(habit.name);
         const row = document.createElement("label");
         row.className = "item" + (habit.done ? " done" : "");
+        row.dataset.habitIndex = String(index);
+        row.title = habit.done
+          ? `${habit.name}（已完成 · 长按可拖动排序）`
+          : `${habit.name}（点选即完成 · 长按可拖动排序）`;
         if (isCountable) {
           const countVal = habit.count || 0;
           row.innerHTML = `
@@ -2878,11 +3407,168 @@
           row.innerHTML = `
             <input type="checkbox" ${habit.done ? "checked" : ""} data-kind="habit" data-index="${index}">
             <span>${habit.name}</span>
-            <span>${habit.done ? "已完成" : "未完成"}</span>
           `;
         }
         habitList.appendChild(row);
       });
+      bindHabitReorder();
+    }
+
+    const HABIT_ORDER_KEY = "review-panel-habit-order-v1";
+    function readHabitOrder() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(HABIT_ORDER_KEY) || "[]");
+        return Array.isArray(raw) ? raw.filter(name => typeof name === "string") : [];
+      } catch (_error) {
+        return [];
+      }
+    }
+    function writeHabitOrder(names) {
+      try {
+        localStorage.setItem(HABIT_ORDER_KEY, JSON.stringify(names));
+      } catch (_error) {}
+    }
+    function baseHabitNames() {
+      const names = defaultHabits.slice();
+      customHabitNames.forEach((name) => {
+        if (name && !names.includes(name) && !archivedHabits.includes(name)) names.push(name);
+      });
+      return names;
+    }
+    function orderedHabitNames() {
+      const base = baseHabitNames();
+      const known = new Set(base);
+      const saved = readHabitOrder().filter((name) => known.has(name));
+      if (!saved.length) return base.slice();
+      const ordered = [];
+      const remaining = new Set(base);
+      saved.forEach((name) => {
+        if (!remaining.has(name)) return;
+        ordered.push(name);
+        remaining.delete(name);
+      });
+      base.forEach((name, idx) => {
+        if (!remaining.has(name)) return;
+        let insertAt = ordered.length;
+        for (let i = idx - 1; i >= 0; i -= 1) {
+          const prevPos = ordered.indexOf(base[i]);
+          if (prevPos !== -1) {
+            insertAt = prevPos + 1;
+            break;
+          }
+        }
+        ordered.splice(insertAt, 0, name);
+        remaining.delete(name);
+      });
+      return ordered;
+    }
+    function persistCurrentHabitOrder() {
+      writeHabitOrder(state.habits.map(habit => habit.name));
+    }
+    function moveHabit(fromIndex, toIndex) {
+      if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0) return;
+      if (fromIndex >= state.habits.length || toIndex >= state.habits.length) return;
+      const next = state.habits.slice();
+      const [item] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, item);
+      state.habits = next;
+      persistCurrentHabitOrder();
+      renderHabits();
+      renderHabitStats();
+      refreshOutputs();
+      saveLocal();
+    }
+
+    let habitReorderBound = false;
+    function bindHabitReorder() {
+      if (!habitList || habitReorderBound) return;
+      habitReorderBound = true;
+      let pressTimer = null;
+      let dragging = false;
+      let dragFrom = -1;
+      let suppressClick = false;
+      let activeRow = null;
+
+      function clearPressTimer() {
+        if (pressTimer) {
+          clearTimeout(pressTimer);
+          pressTimer = null;
+        }
+      }
+      function clearDragStyles() {
+        habitList.querySelectorAll(".habit-dragging, .habit-drop-target").forEach((el) => {
+          el.classList.remove("habit-dragging", "habit-drop-target");
+        });
+      }
+      function endDrag() {
+        clearPressTimer();
+        clearDragStyles();
+        dragging = false;
+        dragFrom = -1;
+        activeRow = null;
+      }
+      function rowFromPoint(clientX, clientY) {
+        const el = document.elementFromPoint(clientX, clientY);
+        return el ? el.closest("#habit-list .item") : null;
+      }
+
+      habitList.addEventListener("pointerdown", (event) => {
+        if (event.button != null && event.button !== 0) return;
+        if (event.target.closest("input")) return;
+        const row = event.target.closest(".item");
+        if (!row || !habitList.contains(row)) return;
+        const index = Number(row.dataset.habitIndex);
+        if (Number.isNaN(index)) return;
+        activeRow = row;
+        clearPressTimer();
+        pressTimer = setTimeout(() => {
+          dragging = true;
+          dragFrom = index;
+          suppressClick = true;
+          row.classList.add("habit-dragging");
+          try { row.setPointerCapture(event.pointerId); } catch (_error) {}
+          if (navigator.vibrate) navigator.vibrate(12);
+        }, 420);
+      });
+
+      habitList.addEventListener("pointermove", (event) => {
+        if (!dragging || dragFrom < 0) {
+          if (pressTimer && activeRow) {
+            const movedFar = Math.hypot(event.movementX || 0, event.movementY || 0) > 6;
+            if (movedFar) clearPressTimer();
+          }
+          return;
+        }
+        event.preventDefault();
+        const over = rowFromPoint(event.clientX, event.clientY);
+        habitList.querySelectorAll(".habit-drop-target").forEach((el) => el.classList.remove("habit-drop-target"));
+        if (over && over !== activeRow) over.classList.add("habit-drop-target");
+      });
+
+      habitList.addEventListener("pointerup", (event) => {
+        if (!dragging) {
+          endDrag();
+          return;
+        }
+        const over = rowFromPoint(event.clientX, event.clientY);
+        const toIndex = over ? Number(over.dataset.habitIndex) : -1;
+        const fromIndex = dragFrom;
+        endDrag();
+        if (!Number.isNaN(toIndex) && toIndex >= 0 && toIndex !== fromIndex) {
+          moveHabit(fromIndex, toIndex);
+        }
+      });
+
+      habitList.addEventListener("pointercancel", () => endDrag());
+      habitList.addEventListener("lostpointercapture", () => {
+        if (dragging) endDrag();
+      });
+      habitList.addEventListener("click", (event) => {
+        if (!suppressClick) return;
+        event.preventDefault();
+        event.stopPropagation();
+        suppressClick = false;
+      }, true);
     }
 
     function renderHabitStats() {
@@ -3536,13 +4222,11 @@ ${successText}
 - ${lifeMeta.positionLabel}
 - 个人年度第${lifeMeta.personalDay}天｜${lifeMeta.personalMonthName || lifeMeta.yearOutsideLabel || "待判断"}${lifeMeta.personalMonthQuestion ? `｜${lifeMeta.personalMonthQuestion}` : ""}
 - 当前个人月范围：${lifeMeta.personalMonthStart && lifeMeta.personalMonthEnd ? `${lifeMeta.personalMonthStart} ~ ${lifeMeta.personalMonthEnd}` : (lifeMeta.yearOutsideLabel || "待判断")}
-
 ` : "";
 
       return `${title}
 
 ${lifeMetaText}
-
 状态：
 - 能量水平：${energy}
 - 心情状态：${mood}
@@ -3563,6 +4247,47 @@ ${doneTasks.length ? doneTasks.join("\n") : "- 待补充"}
 
 未完成：
 ${pendingTasks.length ? pendingTasks.join("\n") : "- 无"}
+
+今日经过 + 感受：
+${doneText}
+
+今日悦己时刻：
+${selfLoveText}
+
+奇奇给宇宙传递的消息：
+${gratitudeText}
+
+成功日记：
+${successText}
+`;
+    }
+
+    function buildPlanetCheckinNote() {
+      const lifeMeta = lifeMetaForCurrentDate();
+      const energy = document.getElementById("energy").value;
+      const mood = document.getElementById("mood").value.trim() || "待补充";
+      const doneText = document.getElementById("done-text").value.trim() || "待补充";
+      const selfLoveText = selfLoveTextArea.value.trim() || "待补充";
+      const gratitudeText = document.getElementById("gratitude-text").value.trim() || "待补充";
+      const successText = successTextArea.value.trim() || "待补充";
+      const doneTasks = state.tasks.filter(task => task.done).map(task => `- ${task.name}`);
+      const lifeMetaText = lifeMeta ? `人生时间状态：
+- 出生以来第${lifeMeta.lifeDay}天
+- ${lifeMeta.ageLabel}
+- ${lifeMeta.positionLabel}
+- 个人年度第${lifeMeta.personalDay}天｜${lifeMeta.personalMonthName || lifeMeta.yearOutsideLabel || "待判断"}${lifeMeta.personalMonthQuestion ? `｜${lifeMeta.personalMonthQuestion}` : ""}
+- 当前个人月范围：${lifeMeta.personalMonthStart && lifeMeta.personalMonthEnd ? `${lifeMeta.personalMonthStart} ~ ${lifeMeta.personalMonthEnd}` : (lifeMeta.yearOutsideLabel || "待判断")}
+` : "";
+
+      return `今日复盘
+
+${lifeMetaText}
+状态：
+- 能量水平：${energy}
+- 心情状态：${mood}
+
+今日完成：
+${doneTasks.length ? doneTasks.join("\n") : "- 待补充"}
 
 今日经过 + 感受：
 ${doneText}
@@ -3629,7 +4354,8 @@ ${successText}
         carryoverMoveToBacklog: state.carryoverMoveToBacklog,
         manualTimelineEvents: state.manualTimelineEvents,
         markdown: buildMarkdown(),
-        calendarNote: buildCalendarNote()
+        calendarNote: buildCalendarNote(),
+        planetCheckinNote: buildPlanetCheckinNote()
       };
     }
 
@@ -3638,6 +4364,7 @@ ${successText}
       renderSleepSummary();
       markdownOutput.textContent = buildMarkdown();
       calendarOutput.textContent = buildCalendarNote();
+      if (planetOutput) planetOutput.textContent = buildPlanetCheckinNote();
     }
 
     function saveLocal() {
@@ -3694,7 +4421,7 @@ ${successText}
       state._archivedHabitsSnapshot = archivedHabits
         .filter(name => byName[name])
         .map(name => byName[name]);
-      return defaultHabits.map(name => byName[name] || { name, done: false, count: 0 });
+      return orderedHabitNames().map(name => byName[name] || { name, done: false, count: 0 });
     }
 
     function applyPayload(payload, fallbackDate) {
@@ -3752,6 +4479,79 @@ ${successText}
         renderTimelinePreview();
         renderManualTimelineEditor();
         renderStats();
+      }
+    }
+
+    async function loadCustomHabits() {
+      if (isPublicDemo) return;
+      try {
+        const response = await apiFetch("/api/custom-habits");
+        const result = await response.json();
+        if (!response.ok || !result.ok) return;
+        customHabitNames = Array.isArray(result.names)
+          ? result.names.filter((name) => typeof name === "string" && name.trim())
+          : [];
+      } catch (_error) {
+        // 服务未启动时静默跳过
+      }
+    }
+
+    function refreshHabitCalendarFrame() {
+      if (!habitCalendarFrame || isPublicDemo) return;
+      habitCalendarFrame.src = `/habit-calendar.html?r=${Date.now()}`;
+    }
+
+    async function addCustomHabitFromUi() {
+      if (isPublicDemo) {
+        window.alert("展示版不能添加习惯");
+        return;
+      }
+      const raw = window.prompt("新习惯名称：", "");
+      if (raw == null) return;
+      const name = String(raw).trim();
+      if (!name) return;
+      if (archivedHabits.includes(name)) {
+        window.alert("这个习惯已在历史归档里");
+        return;
+      }
+      if (baseHabitNames().includes(name) || state.habits.some((habit) => habit.name === name)) {
+        window.alert("这个习惯已经存在了");
+        return;
+      }
+      try {
+        const response = await apiFetch("/api/custom-habits/add", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.ok) {
+          throw new Error(result.error || "添加失败");
+        }
+        const finalName = result.name || name;
+        if (Array.isArray(result.activeNames) && result.activeNames.length) {
+          customHabitNames = result.activeNames.filter((item) => !defaultHabits.includes(item));
+        } else if (!customHabitNames.includes(finalName) && !defaultHabits.includes(finalName)) {
+          customHabitNames.push(finalName);
+        }
+        const byName = {};
+        state.habits.forEach((habit) => {
+          byName[habit.name] = habit;
+        });
+        byName[finalName] = byName[finalName] || { name: finalName, done: false, count: 0 };
+        state.habits = orderedHabitNames().map((item) => byName[item] || { name: item, done: false, count: 0 });
+        persistCurrentHabitOrder();
+        renderHabits();
+        renderHabitStats();
+        refreshOutputs();
+        saveLocal();
+        refreshHabitCalendarFrame();
+        if (syncStatus) {
+          syncStatus.textContent = `已添加习惯「${finalName}」。点「全部同步」后会写入 Obsidian，并出现在习惯追踪日历。`;
+        }
+        syncMobileChrome();
+      } catch (error) {
+        window.alert(error.message || "添加习惯失败");
       }
     }
 
@@ -3929,17 +4729,26 @@ ${successText}
     document.addEventListener("click", event => {
       const target = event.target;
       if (target.dataset.viewTarget) {
-        document.body.dataset.activeView = target.dataset.viewTarget;
+        const view = target.dataset.viewTarget;
+        document.body.dataset.activeView = view;
+        document.body.classList.toggle("is-embed-view", ["habit", "todo", "publish"].includes(view));
         document.querySelectorAll(".view-tab").forEach(button => {
           button.classList.toggle("active", button === target);
         });
-        if (target.dataset.viewTarget === "publish") {
+        window.scrollTo({ top: 0, behavior: "auto" });
+        if (view === "habit") {
+          window.setTimeout(() => syncEmbeddedFrameHeight(habitCalendarFrame), 40);
+        }
+        if (view === "todo") {
+          window.setTimeout(() => syncEmbeddedFrameHeight(todoHubFrame), 40);
+        }
+        if (view === "publish") {
           publishAnchorWeek = mondayOfWeek(document.getElementById("date").value || todayISO());
           publishAnchorMonth = publishAnchorWeek.slice(0, 7);
           renderPublishBoard();
           renderPublishMonthBoard();
         }
-        if (target.dataset.viewTarget === "timeline") {
+        if (view === "timeline") {
           timelineAnchorWeek = mondayOfWeek(document.getElementById("date").value || todayISO());
           renderTimelineWeekBoard();
         }
@@ -3973,8 +4782,11 @@ ${successText}
       if (target.id === "build-all") {
         refreshOutputs();
       }
+      if (target.id === "habit-add") {
+        addCustomHabitFromUi();
+      }
       if (target.id === "habit-reset") {
-        state.habits = defaultHabits.map(name => ({ name, done: false, count: 0 }));
+        state.habits = orderedHabitNames().map(name => ({ name, done: false, count: 0 }));
         renderHabits();
         renderHabitStats();
         refreshOutputs();
@@ -4010,6 +4822,9 @@ ${successText}
       }
       if (target.id === "copy-calendar") {
         copyText(calendarOutput.textContent);
+      }
+      if (target.id === "copy-planet") {
+        copyText(planetOutput ? planetOutput.textContent : buildPlanetCheckinNote());
       }
       if (target.id === "save-local") {
         saveLocal();
@@ -4212,13 +5027,23 @@ ${successText}
       document.getElementById("build-all")?.click();
       syncMobileChrome();
     });
+    document.getElementById("mobile-sync-obsidian")?.addEventListener("click", () => {
+      document.getElementById("sync-obsidian")?.click();
+    });
+    document.getElementById("mobile-sync-calendar")?.addEventListener("click", () => {
+      document.getElementById("sync-calendar")?.click();
+    });
     document.getElementById("mobile-sync-all")?.addEventListener("click", () => {
       document.getElementById("sync-all")?.click();
     });
 
     restoreActiveTimer();
-    ensureLocalAccessToken().then(loadMobileAccessHint);
-    loadReviewState(todayISO());
+    ensureLocalAccessToken()
+      .then(loadCustomHabits)
+      .then(() => {
+        loadMobileAccessHint();
+        loadReviewState(todayISO());
+      });
     publishAnchorWeek = mondayOfWeek(todayISO());
     publishAnchorMonth = publishAnchorWeek.slice(0, 7);
     timelineAnchorWeek = publishAnchorWeek;
@@ -4229,8 +5054,10 @@ ${successText}
 
   <div class="mobile-sync-bar" id="mobile-sync-bar" aria-label="手机同步栏">
     <p class="mobile-sync-status" id="mobile-sync-status"></p>
-    <button class="btn btn-secondary" id="mobile-build" type="button">生成文本</button>
-    <button class="btn btn-primary" id="mobile-sync-all" type="button">同步到 Obsidian</button>
+    <button class="btn btn-secondary" id="mobile-build" type="button">生成</button>
+    <button class="btn btn-secondary" id="mobile-sync-obsidian" type="button">Obsidian</button>
+    <button class="btn btn-primary" id="mobile-sync-calendar" type="button">苹果日历</button>
+    <button class="btn btn-primary" id="mobile-sync-all" type="button">全部同步</button>
   </div>
 </body>
 </html>

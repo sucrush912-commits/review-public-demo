@@ -6,245 +6,222 @@
   <title>习惯追踪日历</title>
   <style>
     :root {
-      --bg: #f6f1e8;
-      --card: #fffaf3;
-      --line: #d8c9b3;
-      --ink: #2a2218;
-      --muted: #6f6457;
-      --accent: #c86f31;
-      --ok: #2c7a51;
-      --bad: #b8563f;
-      --pending: #c48c2a;
-      --empty: #d8cfc2;
-      --shadow: 0 18px 40px rgba(86, 58, 31, 0.12);
-      --shadow-soft: 0 10px 24px rgba(86, 58, 31, 0.08);
+      --bg: transparent;
+      --surface: rgba(255, 253, 248, 0.96);
+      --surface-2: #fcf8f1;
+      --line: #d9cdbb;
+      --ink: #24211c;
+      --muted: #6b6255;
+      --accent: #2f6f69;
+      --accent-ink: #16413d;
+      --accent-soft: rgba(47, 111, 105, 0.12);
+      --ok: #2f7d5b;
+      --ok-soft: rgba(47, 125, 91, 0.14);
+      --bad: #a8473d;
+      --bad-soft: rgba(168, 71, 61, 0.12);
+      --pending: #b36b2c;
+      --pending-soft: rgba(179, 107, 44, 0.14);
+      --empty: #cfc4b4;
+      --empty-soft: rgba(207, 196, 180, 0.55);
+      --shadow: 0 14px 34px rgba(52, 43, 31, 0.10);
+      --radius: 16px;
     }
 
     * { box-sizing: border-box; }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; animation: none !important; }
+    }
+
     body {
       margin: 0;
-      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
       color: var(--ink);
-      background:
-        radial-gradient(circle at top left, #fff6e8 0, transparent 32%),
-        linear-gradient(180deg, #f5efe4 0%, #f0e5d6 100%);
+      background: transparent;
     }
 
     .habit-app {
-      max-width: 1380px;
-      margin: 0 auto;
-      padding: 28px 22px 56px;
+      max-width: none;
+      width: 100%;
+      margin: 0;
+      padding: 0 0 24px;
     }
 
     .habit-app__hero {
-      padding: 26px 28px;
-      border: 1px solid rgba(216, 201, 179, 0.82);
-      border-radius: 28px;
-      background: rgba(255, 250, 243, 0.9);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 0 0 12px;
+      padding: 18px 20px;
+      border: 1px solid rgba(184, 170, 148, 0.55);
+      border-radius: var(--radius);
+      background: var(--surface);
       box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
     }
 
-    .habit-app__hero-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      flex-wrap: wrap;
+    .habit-app__hero::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 6px;
+      background: linear-gradient(180deg, var(--accent), #d29b4b);
+    }
+
+    .habit-app__kicker {
+      display: none;
+    }
+
+    .habit-app__title {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .habit-app__desc {
+      margin: 8px 0 0;
+      max-width: 46rem;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
     }
 
     .habit-app__report-btn {
-      border: 1px solid rgba(200, 111, 49, 0.45);
-      border-radius: 999px;
-      background: rgba(200, 111, 49, 0.12);
-      color: var(--accent);
-      padding: 10px 18px;
+      flex: 0 0 auto;
+      height: 36px;
+      padding: 0 14px;
+      border: 1px solid rgba(47, 111, 105, 0.28);
+      border-radius: 10px;
+      background: #edf5f2;
+      color: var(--accent-ink);
       font: inherit;
+      font-size: 13px;
       font-weight: 650;
       cursor: pointer;
-      box-shadow: var(--shadow-soft);
       white-space: nowrap;
     }
 
     .habit-app__report-btn:hover {
-      background: rgba(200, 111, 49, 0.2);
+      background: rgba(47, 111, 105, 0.16);
     }
 
-    .habit-app__kicker {
-      display: inline-block;
-      margin-bottom: 10px;
-      font-size: 12px;
-      letter-spacing: 0.24em;
-      color: var(--accent);
-      text-transform: uppercase;
-    }
-
-    .habit-app__title {
-      margin: 0 0 10px;
-      font-size: 38px;
-      line-height: 1.04;
-    }
-
-    .habit-app__desc {
-      margin: 0;
-      max-width: 760px;
-      color: var(--muted);
-      line-height: 1.8;
-    }
-
-    .habit-app__topbar {
+    .habit-app__stats {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-top: 20px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
-    .habit-app__status {
-      margin-top: 16px;
-      padding: 16px 18px;
-      border-radius: 20px;
-      border: 1px solid rgba(216, 201, 179, 0.78);
-      background: rgba(255, 255, 255, 0.72);
-      line-height: 1.75;
-      font-size: 13px;
-      color: var(--muted);
+    .habit-app__stat {
+      padding: 12px 14px;
+      border: 1px solid rgba(214, 200, 180, 0.9);
+      border-radius: 12px;
+      background: var(--surface);
     }
 
-    .habit-app__status strong {
-      color: var(--ink);
-    }
-
-    .habit-app__status-title {
-      margin: 0 0 8px;
-      font-size: 14px;
+    .habit-app__stat-value {
+      font-size: 24px;
       font-weight: 700;
-      color: var(--ink);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
     }
 
-    .habit-card__progress-hint {
-      margin-top: 6px;
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .habit-app__topstat {
-      padding: 18px 20px;
-      border-radius: 22px;
-      border: 1px solid rgba(216, 201, 179, 0.84);
-      background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(255,248,240,0.92) 100%);
-      box-shadow: var(--shadow-soft);
-    }
-
-    .habit-app__topstat-value {
-      font-size: 34px;
-      line-height: 1;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .habit-app__topstat-label {
-      font-size: 13px;
+    .habit-app__stat-label {
+      margin-top: 4px;
+      font-size: 12px;
       color: var(--muted);
     }
 
     .habit-toolbar {
-      margin-top: 20px;
-      padding: 16px 20px;
-      border-radius: 24px;
-      border: 1px solid rgba(216, 201, 179, 0.82);
-      background: rgba(255, 250, 243, 0.86);
-      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border: 1px solid rgba(214, 200, 180, 0.9);
+      border-radius: var(--radius);
+      background: var(--surface);
     }
 
-    .habit-toolbar__head {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 18px;
-      align-items: center;
+    .habit-toolbar__month {
+      min-width: 0;
     }
 
     .habit-toolbar__title {
       margin: 0;
-      font-size: 34px;
-      line-height: 1.05;
+      font-size: 18px;
+      line-height: 1.2;
     }
 
     .habit-toolbar__subtitle {
-      margin-top: 6px;
-      font-size: 13px;
+      margin-top: 3px;
+      font-size: 12px;
       color: var(--muted);
     }
 
     .habit-toolbar__controls {
       display: flex;
-      align-items: center;
-      gap: 10px;
       flex-wrap: wrap;
-      justify-content: flex-end;
+      gap: 8px;
+      align-items: center;
     }
 
     .habit-toolbar__btn,
     .habit-toolbar__sort {
-      height: 44px;
-      border-radius: 999px;
-      border: 1px solid rgba(216, 201, 179, 0.88);
-      background: rgba(255,255,255,0.86);
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(214, 200, 180, 0.95);
+      background: #fff;
       color: var(--ink);
       font: inherit;
-      box-shadow: var(--shadow-soft);
+      font-size: 13px;
     }
 
     .habit-toolbar__btn {
-      padding: 0 18px;
+      padding: 0 12px;
       cursor: pointer;
+    }
+
+    .habit-toolbar__btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .habit-toolbar__sort {
-      padding: 0 16px;
-      min-width: 164px;
+      padding: 0 10px;
+      min-width: 148px;
       cursor: pointer;
-    }
-
-    .habit-toolbar__weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .habit-toolbar__weekday {
-      text-align: center;
-      padding: 8px 0;
-      font-size: 12px;
-      color: var(--muted);
-      letter-spacing: 0.08em;
-      border-radius: 12px;
-      background: rgba(255,255,255,0.56);
     }
 
     .habit-toolbar__legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
+      gap: 8px;
+      width: 100%;
+      margin-top: 2px;
     }
 
     .habit-toolbar__legend-chip {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: rgba(255,255,255,0.84);
+      gap: 6px;
+      font-size: 12px;
       color: var(--muted);
-      font-size: 13px;
     }
 
     .habit-toolbar__dot {
-      width: 10px;
-      height: 10px;
+      width: 8px;
+      height: 8px;
       border-radius: 999px;
       display: inline-block;
     }
@@ -254,169 +231,321 @@
     .habit-toolbar__dot--pending { background: var(--pending); }
     .habit-toolbar__dot--empty { background: var(--empty); }
 
-    .habit-list {
-      display: grid;
-      gap: 24px;
-      margin-top: 22px;
+      .habit-jump {
+      position: relative;
+      top: auto;
+      z-index: 5;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border: 1px solid rgba(214, 200, 180, 0.95);
+      border-radius: var(--radius);
+      background: rgba(255, 253, 249, 0.97);
+      box-shadow: var(--shadow);
     }
 
-    .habit-card {
-      border-radius: 28px;
-      border: 1px solid rgba(210, 190, 160, 0.25);
-      background: rgba(255, 250, 243, 0.9);
-      box-shadow: 0 4px 20px rgba(0,0,0,0.04);
-      overflow: hidden;
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .habit-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 32px rgba(86, 58, 31, 0.10);
-    }
-
-    .habit-card__summary {
-      display: grid;
-      grid-template-columns: minmax(320px, 40%) minmax(0, 60%);
-      gap: 30px;
-      padding: 32px;
-      cursor: pointer;
-    }
-
-    .habit-card__meta {
+    .habit-jump__head {
       display: flex;
-      flex-direction: column;
-      gap: 16px;
-      min-width: 0;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
     }
 
-    .habit-card__header {
+    .habit-jump__title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .habit-jump__hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .habit-jump__grid {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+
+    .habit-jump__btn {
+      flex: 0 0 auto;
+      display: grid;
+      gap: 4px;
+      min-width: 132px;
+      max-width: 168px;
+      padding: 8px 10px;
+      border: 1px solid rgba(214, 200, 180, 0.9);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .habit-jump__btn:hover {
+      border-color: rgba(47, 111, 105, 0.45);
+      background: #edf5f2;
+    }
+
+    .habit-jump__btn:active {
+      transform: none;
+    }
+
+    .habit-jump__btn.is-active {
+      border-color: rgba(47, 111, 105, 0.55);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px rgba(47, 111, 105, 0.18);
+    }
+
+    .habit-jump__name {
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .habit-jump__meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .habit-jump__rate {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .habit-jump__bar {
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(214, 200, 180, 0.55);
+      overflow: hidden;
+    }
+
+    .habit-jump__fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #1f6b45 0%, #3d9a67 100%);
+    }
+
+    .habit-jump__fill.is-mid {
+      background: linear-gradient(90deg, #a9781f 0%, #d0a045 100%);
+    }
+
+    .habit-jump__fill.is-low {
+      background: linear-gradient(90deg, #a94430 0%, #c86a55 100%);
+    }
+
+    .habit-status {
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(184, 170, 148, 0.55);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+      box-shadow: var(--shadow);
+    }
+
+    .habit-status strong {
+      color: var(--ink);
+    }
+
+    .habit-list {
+      display: grid;
       gap: 12px;
+    }
+
+    .habit-card {
+      border: 1px solid rgba(214, 200, 180, 0.95);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+      scroll-margin-top: 96px;
+      transition: box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .habit-card.is-flash {
+      border-color: rgba(47, 111, 105, 0.55);
+      box-shadow: 0 0 0 3px rgba(47, 111, 105, 0.16);
+    }
+
+    .habit-card__head {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+      gap: 14px;
+      padding: 14px;
+      align-items: center;
+    }
+
+    .habit-card__identity {
+      min-width: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .habit-card__title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .habit-card__title {
       margin: 0;
-      font-size: 30px;
-      line-height: 1.08;
+      font-size: 17px;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
     }
 
-    .habit-card__edit {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 42px;
-      height: 42px;
-      border-radius: 999px;
-      border: 1px solid rgba(216, 201, 179, 0.9);
-      background: rgba(255,255,255,0.84);
+    .habit-card__toggle {
+      flex: 0 0 auto;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(214, 200, 180, 0.95);
+      background: #fff;
       color: var(--muted);
-      box-shadow: var(--shadow-soft);
-      font-size: 20px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
     }
 
     .habit-card__stats {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 6px;
     }
 
     .habit-card__stat {
       display: inline-flex;
       align-items: center;
-      padding: 8px 12px;
+      gap: 4px;
+      padding: 4px 8px;
       border-radius: 999px;
-      border: 1px solid rgba(216, 201, 179, 0.82);
-      background: rgba(255,255,255,0.78);
-      box-shadow: var(--shadow-soft);
-      font-size: 13px;
+      background: var(--surface-2);
+      border: 1px solid rgba(214, 200, 180, 0.75);
+      font-size: 12px;
       color: var(--muted);
       white-space: nowrap;
     }
 
     .habit-card__stat strong {
       color: var(--ink);
-      margin-right: 4px;
-    }
-
-    .habit-card__note {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.7;
+      font-weight: 700;
     }
 
     .habit-card__progress {
       display: grid;
-      gap: 8px;
-      margin-top: auto;
+      gap: 6px;
     }
 
     .habit-card__progress-meta {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
       font-size: 12px;
       color: var(--muted);
     }
 
+    .habit-card__progress-meta strong {
+      color: var(--ink);
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
     .habit-card__progress-bar {
-      position: relative;
       height: 8px;
-      overflow: hidden;
       border-radius: 999px;
-      background: rgba(216, 201, 179, 0.34);
+      background: rgba(214, 200, 180, 0.45);
+      overflow: hidden;
     }
 
     .habit-card__progress-fill {
-      position: absolute;
-      inset: 0 auto 0 0;
       height: 100%;
       border-radius: inherit;
-      background: linear-gradient(90deg, rgba(200,111,49,0.74) 0%, rgba(200,111,49,0.48) 100%);
+      background: linear-gradient(90deg, #1f6b45 0%, #3d9a67 100%);
     }
 
-    .habit-card__heatmap {
-      display: grid;
-      align-content: start;
-      gap: 12px;
-      width: 100%;
+    .habit-card__progress-fill.is-mid {
+      background: linear-gradient(90deg, #a9781f 0%, #d0a045 100%);
     }
 
-    .habit-card__heatmap-title {
-      font-size: 13px;
+    .habit-card__progress-fill.is-low {
+      background: linear-gradient(90deg, #a94430 0%, #c86a55 100%);
+    }
+
+    .habit-card__progress-detail {
+      font-size: 11px;
       color: var(--muted);
-      letter-spacing: 0.08em;
+      line-height: 1.45;
+    }
+
+    .habit-card__body {
+      display: none;
+      padding: 0 14px 14px;
+      border-top: 1px solid rgba(214, 200, 180, 0.55);
+    }
+
+    .habit-card--expanded .habit-card__body {
+      display: block;
+      padding-top: 12px;
+    }
+
+    .habit-card__weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .habit-card__weekday {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
     }
 
     .habit-card__grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-      justify-content: start;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
     }
 
     .habit-card__cell {
       aspect-ratio: 1 / 1;
-      width: min(52px, 100%);
-      border: 1px solid rgba(216, 201, 179, 0.72);
-      border-radius: 14px;
+      width: 100%;
+      max-width: 44px;
+      margin: 0 auto;
+      border: 1px solid rgba(214, 200, 180, 0.8);
+      border-radius: 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1;
+      font-size: 11px;
+      font-weight: 650;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+      background: #fff;
+      color: var(--ink);
+      transition: transform 0.12s ease, border-color 0.12s ease;
     }
 
     .habit-card__cell:hover {
       transform: translateY(-1px);
-      box-shadow: 0 10px 20px rgba(86, 58, 31, 0.10);
     }
 
     .habit-card__cell:active {
@@ -424,181 +553,159 @@
     }
 
     .habit-card__cell--done {
-      background: rgba(44, 122, 81, 0.14);
+      background: var(--ok-soft);
       color: var(--ok);
-      border-color: rgba(44, 122, 81, 0.32);
+      border-color: rgba(31, 107, 69, 0.28);
     }
 
     .habit-card__cell--undone {
-      background: rgba(184, 86, 63, 0.13);
+      background: var(--bad-soft);
       color: var(--bad);
-      border-color: rgba(184, 86, 63, 0.30);
+      border-color: rgba(169, 68, 48, 0.28);
     }
 
     .habit-card__cell--pending {
-      background: rgba(196, 140, 42, 0.14);
+      background: var(--pending-soft);
       color: var(--pending);
-      border-color: rgba(196, 140, 42, 0.32);
+      border-color: rgba(169, 120, 31, 0.28);
     }
 
     .habit-card__cell--empty {
-      background: rgba(238, 231, 222, 0.88);
-      color: #8f8372;
-      border-color: rgba(216, 201, 179, 0.72);
+      background: var(--empty-soft);
+      color: #7d7161;
+      border-color: rgba(207, 196, 180, 0.8);
     }
 
     .habit-card__cell--saving {
-      opacity: 0.56;
+      opacity: 0.55;
       pointer-events: none;
     }
 
     .habit-card__detail {
-      display: none;
-      padding: 0 32px 28px;
-    }
-
-    .habit-card--expanded .habit-card__detail {
-      display: block;
-    }
-
-    .habit-card__detail-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      padding-top: 4px;
+      gap: 8px;
+      margin-top: 12px;
     }
 
     .habit-card__detail-chip {
-      padding: 14px 16px;
-      border-radius: 18px;
-      border: 1px solid rgba(216, 201, 179, 0.78);
-      background: rgba(255,255,255,0.74);
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(214, 200, 180, 0.8);
+      background: var(--surface-2);
     }
 
     .habit-card__detail-chip strong {
       display: block;
-      margin-bottom: 6px;
-      font-size: 16px;
+      margin-bottom: 2px;
+      font-size: 15px;
     }
 
     .habit-card__detail-chip span {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
     }
 
     .habit-list__empty {
-      padding: 30px;
-      border-radius: 24px;
-      border: 1px dashed rgba(216, 201, 179, 0.82);
-      background: rgba(255,250,243,0.72);
+      padding: 24px;
+      border-radius: var(--radius);
+      border: 1px dashed rgba(214, 200, 180, 0.95);
+      background: var(--surface);
       color: var(--muted);
-      line-height: 1.8;
-      box-shadow: var(--shadow-soft);
+      line-height: 1.7;
     }
 
-    @media (max-width: 980px) {
-      .habit-app__topbar {
+    .habit-dock {
+      display: none !important;
+    }
+
+    @media (max-width: 860px) {
+      .habit-app__stats {
         grid-template-columns: 1fr;
       }
 
-      .habit-toolbar__head,
-      .habit-card__summary {
+      .habit-card__head,
+      .habit-card__detail {
         grid-template-columns: 1fr;
       }
 
-      .habit-toolbar__controls {
-        justify-content: flex-start;
-      }
-
-      .habit-card__detail-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+      .habit-card {
+        scroll-margin-top: 88px;
       }
     }
 
-    @media (max-width: 720px) {
-      .habit-app {
-        padding: 20px 14px 44px;
-      }
-
-      .habit-toolbar__title,
+    @media (max-width: 560px) {
       .habit-app__title {
-        font-size: 30px;
-      }
-
-      .habit-toolbar__weekdays,
-      .habit-card__grid {
-        gap: 8px;
-      }
-
-      .habit-card__cell {
-        width: 100%;
-        border-radius: 12px;
+        font-size: 22px;
       }
     }
   </style>
 </head>
 <body>
   <div class="habit-app" data-habit-app>
-    <section class="habit-app__hero">
-      <div class="habit-app__hero-head">
-        <div>
-          <div class="habit-app__kicker">Habit Calendar</div>
-          <h1 class="habit-app__title">习惯追踪日历</h1>
-          <p class="habit-app__desc">对照《人生效率系统》的日行动打卡：每天勾选固定习惯，按月查看完成率与热力图。</p>
-        </div>
-        <button class="habit-app__report-btn" id="habit-report-open" type="button">习惯报告</button>
+    <header class="habit-app__hero">
+      <div>
+        <h1 class="habit-app__title">习惯追踪日历</h1>
+        <p class="habit-app__desc">顶部可排序、点习惯名跳转；卡片里看完成进度，展开后改本月打卡格子。</p>
       </div>
+      <button class="habit-app__report-btn" id="habit-report-open" type="button">习惯报告</button>
+    </header>
 
-      <div class="habit-app__topbar">
-        <article class="habit-app__topstat">
-          <div class="habit-app__topstat-value" id="stat-month-rate">0%</div>
-          <div class="habit-app__topstat-label">本月整体完成率</div>
-        </article>
-        <article class="habit-app__topstat">
-          <div class="habit-app__topstat-value" id="stat-total-done">0</div>
-          <div class="habit-app__topstat-label">本月完成次数</div>
-        </article>
-        <article class="habit-app__topstat">
-          <div class="habit-app__topstat-value" id="stat-recorded-days">0</div>
-          <div class="habit-app__topstat-label">本月有复盘记录的天数</div>
-        </article>
-      </div>
-
-      <div class="habit-app__status" id="habit-status-note" aria-live="polite">
-        <p id="habit-status-text">正在加载习惯数据……</p>
-      </div>
+    <section class="habit-app__stats" aria-label="本月总览">
+      <article class="habit-app__stat">
+        <div class="habit-app__stat-value" id="stat-month-rate">0%</div>
+        <div class="habit-app__stat-label">本月整体完成率</div>
+      </article>
+      <article class="habit-app__stat">
+        <div class="habit-app__stat-value" id="stat-total-done">0</div>
+        <div class="habit-app__stat-label">本月完成次数</div>
+      </article>
+      <article class="habit-app__stat">
+        <div class="habit-app__stat-value" id="stat-recorded-days">0</div>
+        <div class="habit-app__stat-label">本月有复盘记录的天数</div>
+      </article>
     </section>
 
     <section class="habit-toolbar">
-      <div class="habit-toolbar__head">
-        <div>
-          <h2 class="habit-toolbar__title" id="month-title">-</h2>
-          <div class="habit-toolbar__subtitle" id="month-subtitle">开始记录：-</div>
-        </div>
-        <div class="habit-toolbar__controls">
-          <button class="habit-toolbar__btn" id="month-prev" type="button">上一月</button>
-          <select class="habit-toolbar__sort" id="sort-mode" aria-label="排序方式">
-            <option value="rate">按完成率排序</option>
-            <option value="streak">按连续天数排序</option>
-            <option value="count">按完成次数排序</option>
-            <option value="name">按名称排序</option>
-          </select>
-          <button class="habit-toolbar__btn" id="month-next" type="button">下一月</button>
-        </div>
+      <div class="habit-toolbar__month">
+        <h2 class="habit-toolbar__title" id="month-title">-</h2>
+        <div class="habit-toolbar__subtitle" id="month-subtitle">开始记录：-</div>
       </div>
-
-      <div class="habit-toolbar__weekdays" id="weekday-strip"></div>
-
+      <div class="habit-toolbar__controls">
+        <button class="habit-toolbar__btn" id="month-prev" type="button">上一月</button>
+        <select class="habit-toolbar__sort" id="sort-mode" aria-label="排序方式">
+          <option value="default">默认清单顺序</option>
+          <option value="rate">按完成率</option>
+          <option value="streak">按连续天数</option>
+          <option value="count">按完成次数</option>
+          <option value="name">按名称</option>
+        </select>
+        <button class="habit-toolbar__btn" id="month-next" type="button">下一月</button>
+      </div>
       <div class="habit-toolbar__legend">
         <div class="habit-toolbar__legend-chip"><span class="habit-toolbar__dot habit-toolbar__dot--ok"></span>已完成</div>
-        <div class="habit-toolbar__legend-chip"><span class="habit-toolbar__dot habit-toolbar__dot--pending"></span>待补 / 待确认</div>
+        <div class="habit-toolbar__legend-chip"><span class="habit-toolbar__dot habit-toolbar__dot--pending"></span>待补</div>
         <div class="habit-toolbar__legend-chip"><span class="habit-toolbar__dot habit-toolbar__dot--bad"></span>未完成</div>
         <div class="habit-toolbar__legend-chip"><span class="habit-toolbar__dot habit-toolbar__dot--empty"></span>未记录</div>
       </div>
     </section>
 
+    <section class="habit-jump" id="habit-jump" aria-label="习惯快捷跳转">
+      <div class="habit-jump__head">
+        <h3 class="habit-jump__title">习惯导航</h3>
+        <div class="habit-jump__hint">点哪个跳哪个，不用一直往下刷</div>
+      </div>
+      <div class="habit-jump__grid" id="habit-jump-grid"></div>
+    </section>
+
+    <div class="habit-status" id="habit-status-note" aria-live="polite">
+      <p id="habit-status-text">正在加载习惯数据……</p>
+    </div>
+
     <section class="habit-list" id="habit-list"></section>
   </div>
+
+  <nav class="habit-dock" id="habit-dock" aria-label="底部习惯跳转"></nav>
 
   <script src="./review_public_demo_data.js"></script>
   <script>
@@ -608,8 +715,9 @@
       const app = document.querySelector("[data-habit-app]");
       const monthTitleEl = app.querySelector("#month-title");
       const monthSubtitleEl = app.querySelector("#month-subtitle");
-      const weekdayStripEl = app.querySelector("#weekday-strip");
       const habitListEl = app.querySelector("#habit-list");
+      const habitJumpGridEl = app.querySelector("#habit-jump-grid");
+      const habitDockEl = document.querySelector("#habit-dock");
       const sortModeEl = app.querySelector("#sort-mode");
       const statMonthRateEl = app.querySelector("#stat-month-rate");
       const statTotalDoneEl = app.querySelector("#stat-total-done");
@@ -618,14 +726,37 @@
       const monthPrevEl = app.querySelector("#month-prev");
       const monthNextEl = app.querySelector("#month-next");
 
-      const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
-
+      const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+      const SORT_KEY = "habit-calendar-sort-mode-v1";
+      const expandedHabits = new Set();
       let calendarData = null;
       let selectedMonthKey = "";
-      const expandedHabits = new Set();
+      let activeJumpName = "";
+      let flashTimer = null;
 
       function pad(value) {
         return String(value).padStart(2, "0");
+      }
+
+      function notifyParentHeight() {
+        window.requestAnimationFrame(() => {
+          const height = Math.max(
+            document.body?.scrollHeight || 0,
+            document.documentElement?.scrollHeight || 0
+          );
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              { type: "review-embed-height", source: "habit", height },
+              "*"
+            );
+          }
+        });
+      }
+
+      function rateTone(rate) {
+        if (rate >= 70) return "";
+        if (rate >= 40) return "is-mid";
+        return "is-low";
       }
 
       function getMonthLabel(monthKey) {
@@ -649,7 +780,7 @@
         const status = button.dataset.status || "pending";
         const nextMap = {
           pending: "done",
-          done: "pending",
+          done: "undone",
           undone: "empty",
           empty: "done"
         };
@@ -671,7 +802,7 @@
         const [year, month] = monthKey.split("-").map(Number);
         const total = new Date(year, month, 0).getDate();
         const days = [];
-        for (let day = 1; day <= total; day++) {
+        for (let day = 1; day <= total; day += 1) {
           days.push(`${year}-${pad(month)}-${pad(day)}`);
         }
         return days;
@@ -691,14 +822,25 @@
         return best;
       }
 
+      function currentDoneStreak(statuses) {
+        let streak = 0;
+        for (let i = statuses.length - 1; i >= 0; i -= 1) {
+          if (statuses[i] === "done") streak += 1;
+          else if (statuses[i] === "empty") continue;
+          else break;
+        }
+        return streak;
+      }
+
       function buildHabitCardsData(data, monthKey) {
         const monthDays = getMonthDays(monthKey);
-        const dayMap = new Map((data.days || []).map(day => [day.date, day]));
+        const dayMap = new Map((data.days || []).map((day) => [day.date, day]));
+        const defaultOrder = new Map((data.habitNames || []).map((name, index) => [name, index]));
 
-        return (data.habitNames || []).map(habitName => {
-          const cells = monthDays.map(dateStr => {
+        return (data.habitNames || []).map((habitName) => {
+          const cells = monthDays.map((dateStr) => {
             const dayEntry = dayMap.get(dateStr);
-            const habit = dayEntry?.habits?.find(item => item.name === habitName);
+            const habit = dayEntry?.habits?.find((item) => item.name === habitName);
             return {
               date: dateStr,
               day: Number(dateStr.slice(-2)),
@@ -706,27 +848,27 @@
             };
           });
 
-          const statuses = cells.map(cell => cell.status);
-          const doneCount = statuses.filter(status => status === "done").length;
-          const trackedCount = statuses.filter(status => status !== "empty").length;
-          const pendingCount = statuses.filter(status => status === "pending").length;
-          const undoneCount = statuses.filter(status => status === "undone").length;
+          const statuses = cells.map((cell) => cell.status);
+          const doneCount = statuses.filter((status) => status === "done").length;
+          const trackedCount = statuses.filter((status) => status !== "empty").length;
+          const pendingCount = statuses.filter((status) => status === "pending").length;
+          const undoneCount = statuses.filter((status) => status === "undone").length;
+          const emptyCount = statuses.filter((status) => status === "empty").length;
           const rate = trackedCount ? Math.round((doneCount / trackedCount) * 100) : 0;
           const streak = longestDoneStreak(statuses);
+          const recentStreak = currentDoneStreak(statuses);
 
           return {
             name: habitName,
+            defaultIndex: defaultOrder.get(habitName) ?? 0,
             doneCount,
             trackedCount,
             pendingCount,
             undoneCount,
+            emptyCount,
             rate,
             streak,
-            summary: rate >= 75
-              ? "本月状态稳定，连续打卡表现优秀。"
-              : rate >= 45
-                ? "本月有一定连续性，继续把节奏稳住。"
-                : "本月还在调整阶段，先把连续性找回来。",
+            recentStreak,
             cells
           };
         });
@@ -738,23 +880,22 @@
           if (mode === "name") return a.name.localeCompare(b.name, "zh-CN");
           if (mode === "count") return b.doneCount - a.doneCount || b.rate - a.rate || a.name.localeCompare(b.name, "zh-CN");
           if (mode === "streak") return b.streak - a.streak || b.rate - a.rate || a.name.localeCompare(b.name, "zh-CN");
-          return b.rate - a.rate || b.doneCount - a.doneCount || a.name.localeCompare(b.name, "zh-CN");
+          if (mode === "rate") return b.rate - a.rate || b.doneCount - a.doneCount || a.name.localeCompare(b.name, "zh-CN");
+          return a.defaultIndex - b.defaultIndex;
         });
         return list;
       }
 
       function buildMonthAggregate(data, monthKey) {
         const monthDays = getMonthDays(monthKey);
-        const dayMap = new Map((data.days || []).map(day => [day.date, day]));
+        const dayMap = new Map((data.days || []).map((day) => [day.date, day]));
         let doneSlots = 0;
         let trackedSlots = 0;
         let recordedDays = 0;
         for (const dateStr of monthDays) {
           const dayEntry = dayMap.get(dateStr);
           if (!dayEntry) continue;
-          if (dayEntry.recorded || dayEntry.hasOverride) {
-            recordedDays += 1;
-          }
+          if (dayEntry.recorded || dayEntry.hasOverride) recordedDays += 1;
           for (const habit of dayEntry.habits || []) {
             if (habit.status === "empty") continue;
             trackedSlots += 1;
@@ -772,31 +913,70 @@
         statRecordedDaysEl.textContent = `${monthAggregate.recordedDays}/${monthAggregate.monthDayCount}`;
       }
 
-      function updateStatusNote(monthAggregate) {
+      function updateStatusNote(habits, monthAggregate) {
         if (!calendarData || !habitStatusTextEl) return;
         const summary = calendarData.summary || {};
         const monthLabel = getMonthLabel(selectedMonthKey);
-        const spanDays = summary.spanDays || calendarData.days?.length || 0;
-        const recordedSpan = summary.recordedDaysCount ?? calendarData.recordedDaysCount ?? 0;
-        const syntheticSpan = summary.syntheticDaysCount ?? Math.max(spanDays - recordedSpan, 0);
-        const habitCount = summary.habitCount || (calendarData.habitNames || []).length;
-        const overallRate = summary.overallRate ?? 0;
-        const topHabit = sortHabits(buildHabitCardsData(calendarData, selectedMonthKey), "rate")[0];
-
+        const top = [...habits].sort((a, b) => b.rate - a.rate || b.doneCount - a.doneCount)[0];
+        const low = [...habits].sort((a, b) => a.rate - b.rate || a.doneCount - b.doneCount)[0];
         habitStatusTextEl.innerHTML = [
-          `<strong>${monthLabel}</strong> 整体完成率 <strong>${monthAggregate.rate}%</strong>（${monthAggregate.doneSlots} 次完成 ÷ ${monthAggregate.trackedSlots} 个纳入统计的格子）。`,
-          `每个习惯卡片上的百分比（例如 <strong>${topHabit ? `${topHabit.name} ${topHabit.rate}%` : "—"}</strong>）只统计该习惯本月「非灰色」格子，算法与整体一致。`,
-          `<strong>灰色</strong> = 当天没有日复盘习惯表、也没手动改格；<strong>黄色</strong> = 待确认；<strong>绿色/红色</strong> = 已完成 / 未完成。`,
-          `追踪区间 ${calendarData.startDate} ~ ${calendarData.endDate}：共 ${spanDays} 天，其中 <strong>${recordedSpan} 天</strong> 有日复盘或手动记录，<strong>${syntheticSpan} 天</strong> 仍为待确认。全区间整体完成率约 <strong>${overallRate}%</strong>。`,
-          `数据来源：${summary.dataSource || "日复盘本 + 日历手动改格"}。当前习惯清单 <strong>${habitCount} 项</strong>。${summary.habitListNote || ""}`
-        ].join("<br><br>");
+          `<strong>${monthLabel}</strong> 完成率 <strong>${monthAggregate.rate}%</strong>（${monthAggregate.doneSlots}/${monthAggregate.trackedSlots}）`,
+          top ? `领先 <strong>${top.name}</strong> ${top.rate}%` : "",
+          low ? `待加强 <strong>${low.name}</strong> ${low.rate}%` : "",
+          `共 <strong>${habits.length}</strong> 项习惯`
+        ].filter(Boolean).join(" · ");
       }
 
-      function renderWeekdays() {
-        weekdayStripEl.innerHTML = WEEKDAYS.map(name => `<div class="habit-toolbar__weekday">${name}</div>`).join("");
+      function renderJumpBoard(habits) {
+        habitJumpGridEl.innerHTML = habits.map((habit) => `
+          <button
+            class="habit-jump__btn ${activeJumpName === habit.name ? "is-active" : ""}"
+            type="button"
+            data-jump-habit="${encodeURIComponent(habit.name)}"
+            title="跳转到 ${habit.name}"
+          >
+            <span class="habit-jump__name">${habit.name}</span>
+            <span class="habit-jump__meta">
+              <span>完成 ${habit.doneCount}/${habit.trackedCount || 0}</span>
+              <span class="habit-jump__rate">${habit.rate}%</span>
+            </span>
+            <span class="habit-jump__bar" aria-hidden="true">
+              <span class="habit-jump__fill ${rateTone(habit.rate)}" style="width:${habit.rate}%"></span>
+            </span>
+          </button>
+        `).join("");
+        if (habitDockEl) habitDockEl.innerHTML = "";
       }
 
-      function renderHabitCards() {
+      function scrollToHabit(habitName, { expand = true } = {}) {
+        activeJumpName = habitName;
+        if (expand) expandedHabits.add(habitName);
+        renderHabitCards({ preserveScroll: true });
+        const card = habitListEl.querySelector(`[data-habit-card="${CSS.escape(encodeURIComponent(habitName))}"]`);
+        if (!card) return;
+        card.classList.add("is-flash");
+        if (flashTimer) window.clearTimeout(flashTimer);
+        flashTimer = window.setTimeout(() => card.classList.remove("is-flash"), 1200);
+
+        const offset = 88;
+        if (window.parent && window.parent !== window && window.frameElement) {
+          try {
+            const frameRect = window.frameElement.getBoundingClientRect();
+            const cardRect = card.getBoundingClientRect();
+            const parentTop = window.parent.scrollY || window.parent.pageYOffset || 0;
+            const target = parentTop + frameRect.top + cardRect.top - offset;
+            window.parent.scrollTo({ top: Math.max(0, target), behavior: "smooth" });
+          } catch (_error) {
+            card.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        } else {
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        renderJumpBoard(sortHabits(buildHabitCardsData(calendarData, selectedMonthKey), sortModeEl.value));
+        notifyParentHeight();
+      }
+
+      function renderHabitCards({ preserveScroll = true } = {}) {
         if (!calendarData) return;
         const monthKeys = buildMonthKeys(calendarData.startDate, calendarData.endDate);
         if (!selectedMonthKey) selectedMonthKey = monthKeys[monthKeys.length - 1];
@@ -804,76 +984,84 @@
         const habits = sortHabits(buildHabitCardsData(calendarData, selectedMonthKey), sortModeEl.value);
         monthTitleEl.textContent = getMonthLabel(selectedMonthKey);
         monthSubtitleEl.textContent = isPublicDemo
-          ? `开始记录：${calendarData.startDate.replaceAll("-", ".")} · 当前是展示模式，仅查看热力图与结构，不写入真实习惯数据`
-          : `开始记录：${calendarData.startDate.replaceAll("-", ".")} · 单独点击一个格子：绿色 → 黄色 → 红色 → 灰色`;
+          ? `开始记录：${calendarData.startDate.replaceAll("-", ".")} · 展示模式只读`
+          : `开始记录：${calendarData.startDate.replaceAll("-", ".")} · 点格子切换：绿 → 红 → 灰 → 绿`;
         monthPrevEl.disabled = selectedMonthKey === monthKeys[0];
         monthNextEl.disabled = selectedMonthKey === monthKeys[monthKeys.length - 1];
+
         const monthAggregate = buildMonthAggregate(calendarData, selectedMonthKey);
         updateTopStats(habits, monthAggregate);
-        updateStatusNote(monthAggregate);
+        updateStatusNote(habits, monthAggregate);
+        renderJumpBoard(habits);
 
         if (!habits.length) {
           habitListEl.innerHTML = `<div class="habit-list__empty">这个月份还没有任何习惯数据。</div>`;
           return;
         }
 
-        habitListEl.innerHTML = habits.map(habit => {
+        const scrollY = preserveScroll ? window.scrollY : null;
+        habitListEl.innerHTML = habits.map((habit) => {
           const expanded = expandedHabits.has(habit.name);
           return `
-            <article class="habit-card ${expanded ? "habit-card--expanded" : ""}" data-habit-card="${encodeURIComponent(habit.name)}">
-              <div class="habit-card__summary" data-toggle-card="${encodeURIComponent(habit.name)}">
-                <div class="habit-card__meta">
-                  <div class="habit-card__header">
+            <article
+              class="habit-card ${expanded ? "habit-card--expanded" : ""} ${activeJumpName === habit.name ? "is-flash" : ""}"
+              data-habit-card="${encodeURIComponent(habit.name)}"
+              id="habit-${encodeURIComponent(habit.name)}"
+            >
+              <div class="habit-card__head">
+                <div class="habit-card__identity">
+                  <div class="habit-card__title-row">
                     <h3 class="habit-card__title">${habit.name}</h3>
-                    <div class="habit-card__edit">+</div>
+                    <button class="habit-card__toggle" type="button" data-toggle-card="${encodeURIComponent(habit.name)}">
+                      ${expanded ? "收起格子" : "展开格子"}
+                    </button>
                   </div>
-
                   <div class="habit-card__stats">
-                    <span class="habit-card__stat"><strong>连续${habit.streak}天</strong></span>
-                    <span class="habit-card__stat"><strong>${habit.doneCount}次</strong></span>
-                    <span class="habit-card__stat"><strong>${habit.rate}%</strong></span>
-                  </div>
-
-                  <div class="habit-card__note">${habit.summary}</div>
-
-                  <div class="habit-card__progress">
-                    <div class="habit-card__progress-meta">
-                      <span>完成率进度</span>
-                      <span>${habit.rate}%</span>
-                    </div>
-                    <div class="habit-card__progress-bar">
-                      <div class="habit-card__progress-fill" style="width:${habit.rate}%"></div>
-                    </div>
-                    <div class="habit-card__progress-hint">完成率 = 本月已完成 ${habit.doneCount} 天 ÷ 纳入统计 ${habit.trackedCount} 天（不含灰色未记录格）</div>
+                    <span class="habit-card__stat"><strong>${habit.doneCount}</strong> 已完成</span>
+                    <span class="habit-card__stat"><strong>${habit.pendingCount}</strong> 待补</span>
+                    <span class="habit-card__stat"><strong>${habit.undoneCount}</strong> 未完成</span>
+                    <span class="habit-card__stat"><strong>${habit.streak}</strong> 最长连续</span>
+                    <span class="habit-card__stat"><strong>${habit.recentStreak}</strong> 近端连续</span>
                   </div>
                 </div>
-
-                <div class="habit-card__heatmap">
-                  <div class="habit-card__heatmap-title">本月打卡热力图</div>
-                  <div class="habit-card__grid">
-                    ${habit.cells.map(cell => `
-                      <button
-                        class="habit-card__cell habit-card__cell--${cell.status}"
-                        type="button"
-                        data-habit="${encodeURIComponent(habit.name)}"
-                        data-date="${cell.date}"
-                        data-status="${cell.status}"
-                        aria-label="${habit.name} ${cell.date} ${cell.status}"
-                      >${cell.day}</button>
-                    `).join("")}
+                <div class="habit-card__progress">
+                  <div class="habit-card__progress-meta">
+                    <span>本月完成进度</span>
+                    <strong>${habit.rate}%</strong>
+                  </div>
+                  <div class="habit-card__progress-bar">
+                    <div class="habit-card__progress-fill ${rateTone(habit.rate)}" style="width:${habit.rate}%"></div>
+                  </div>
+                  <div class="habit-card__progress-detail">
+                    完成 ${habit.doneCount} 天 · 纳入统计 ${habit.trackedCount} 天 · 未记录 ${habit.emptyCount} 天
                   </div>
                 </div>
               </div>
 
-              <div class="habit-card__detail">
-                <div class="habit-card__detail-grid">
+              <div class="habit-card__body">
+                <div class="habit-card__weekdays">
+                  ${WEEKDAYS.map((name) => `<div class="habit-card__weekday">${name}</div>`).join("")}
+                </div>
+                <div class="habit-card__grid">
+                  ${habit.cells.map((cell) => `
+                    <button
+                      class="habit-card__cell habit-card__cell--${cell.status}"
+                      type="button"
+                      data-habit="${encodeURIComponent(habit.name)}"
+                      data-date="${cell.date}"
+                      data-status="${cell.status}"
+                      aria-label="${habit.name} ${cell.date} ${cell.status}"
+                    >${cell.day}</button>
+                  `).join("")}
+                </div>
+                <div class="habit-card__detail">
                   <div class="habit-card__detail-chip">
-                    <strong>${habit.doneCount} 次</strong>
+                    <strong>${habit.doneCount} 天</strong>
                     <span>本月已完成</span>
                   </div>
                   <div class="habit-card__detail-chip">
                     <strong>${habit.undoneCount} 天</strong>
-                    <span>本月明确未完成</span>
+                    <span>明确未完成</span>
                   </div>
                   <div class="habit-card__detail-chip">
                     <strong>${habit.pendingCount} 天</strong>
@@ -888,13 +1076,18 @@
             </article>
           `;
         }).join("");
+
+        if (preserveScroll && scrollY != null) {
+          window.scrollTo(0, scrollY);
+        }
+        notifyParentHeight();
       }
 
       function syncLocalHabitStatus(date, habitName, status) {
         if (!calendarData?.days) return;
-        const dayEntry = calendarData.days.find(day => day.date === date);
+        const dayEntry = calendarData.days.find((day) => day.date === date);
         if (!dayEntry) return;
-        let habitEntry = dayEntry.habits.find(item => item.name === habitName);
+        let habitEntry = dayEntry.habits.find((item) => item.name === habitName);
         if (!habitEntry) {
           habitEntry = { name: habitName, done: false, status: "pending", raw: "待确认" };
           dayEntry.habits.push(habitEntry);
@@ -904,55 +1097,73 @@
         habitEntry.raw = "手动修改";
         dayEntry.synthetic = false;
         dayEntry.hasOverride = true;
-        dayEntry.doneCount = dayEntry.habits.filter(item => item.status === "done").length;
-        dayEntry.totalCount = dayEntry.habits.filter(item => item.status !== "empty").length;
+        dayEntry.doneCount = dayEntry.habits.filter((item) => item.status === "done").length;
+        dayEntry.totalCount = dayEntry.habits.filter((item) => item.status !== "empty").length;
       }
 
       function refreshHabitCardMetrics(card, habitName) {
         if (!calendarData || !card) return;
-        const habit = buildHabitCardsData(calendarData, selectedMonthKey).find(item => item.name === habitName);
+        const habits = sortHabits(buildHabitCardsData(calendarData, selectedMonthKey), sortModeEl.value);
+        const habit = habits.find((item) => item.name === habitName);
         if (!habit) return;
-        const statEls = card.querySelectorAll(".habit-card__stat");
-        if (statEls[0]) statEls[0].innerHTML = `<strong>连续${habit.streak}天</strong>`;
-        if (statEls[1]) statEls[1].innerHTML = `<strong>${habit.doneCount}次</strong>`;
-        if (statEls[2]) statEls[2].innerHTML = `<strong>${habit.rate}%</strong>`;
 
-        const progressFill = card.querySelector(".habit-card__progress-fill");
-        const progressMeta = card.querySelector(".habit-card__progress-meta span:last-child");
-        if (progressFill) progressFill.style.width = `${habit.rate}%`;
-        if (progressMeta) progressMeta.textContent = `${habit.rate}%`;
+        const fill = card.querySelector(".habit-card__progress-fill");
+        const rateEl = card.querySelector(".habit-card__progress-meta strong");
+        const detail = card.querySelector(".habit-card__progress-detail");
+        if (fill) {
+          fill.style.width = `${habit.rate}%`;
+          fill.classList.remove("is-mid", "is-low");
+          const tone = rateTone(habit.rate);
+          if (tone) fill.classList.add(tone);
+        }
+        if (rateEl) rateEl.textContent = `${habit.rate}%`;
+        if (detail) {
+          detail.textContent = `完成 ${habit.doneCount} 天 · 纳入统计 ${habit.trackedCount} 天 · 未记录 ${habit.emptyCount} 天`;
+        }
 
-        const note = card.querySelector(".habit-card__note");
-        if (note) note.textContent = habit.summary;
+        const stats = card.querySelectorAll(".habit-card__stat strong");
+        if (stats[0]) stats[0].textContent = String(habit.doneCount);
+        if (stats[1]) stats[1].textContent = String(habit.pendingCount);
+        if (stats[2]) stats[2].textContent = String(habit.undoneCount);
+        if (stats[3]) stats[3].textContent = String(habit.streak);
+        if (stats[4]) stats[4].textContent = String(habit.recentStreak);
 
         const details = card.querySelectorAll(".habit-card__detail-chip strong");
-        if (details[0]) details[0].textContent = `${habit.doneCount} 次`;
+        if (details[0]) details[0].textContent = `${habit.doneCount} 天`;
         if (details[1]) details[1].textContent = `${habit.undoneCount} 天`;
         if (details[2]) details[2].textContent = `${habit.pendingCount} 天`;
         if (details[3]) details[3].textContent = `${habit.trackedCount} 天`;
 
-        const habits = sortHabits(buildHabitCardsData(calendarData, selectedMonthKey), sortModeEl.value);
-        updateTopStats(habits, buildMonthAggregate(calendarData, selectedMonthKey));
-        updateStatusNote(buildMonthAggregate(calendarData, selectedMonthKey));
+        const monthAggregate = buildMonthAggregate(calendarData, selectedMonthKey);
+        updateTopStats(habits, monthAggregate);
+        updateStatusNote(habits, monthAggregate);
+        renderJumpBoard(habits);
       }
 
       async function loadHabitCalendar() {
-        const response = await fetch("/api/habit-calendar");
-        const result = await response.json();
-        if (!response.ok || !result.ok) throw new Error(result.error || "加载失败");
-        calendarData = result.data || {};
+        if (isPublicDemo && typeof reviewPublicDemo.buildHabitCalendar === "function") {
+          calendarData = reviewPublicDemo.buildHabitCalendar();
+        } else {
+          const response = await fetch("/api/habit-calendar");
+          const result = await response.json();
+          if (!response.ok || !result.ok) throw new Error(result.error || "加载失败");
+          calendarData = result.data || {};
+        }
         if (!calendarData.startDate || !calendarData.endDate) {
           habitListEl.innerHTML = `<div class="habit-list__empty">还没有任何习惯追踪记录。</div>`;
           return;
         }
-        renderWeekdays();
-        renderHabitCards();
+        try {
+          const saved = localStorage.getItem(SORT_KEY);
+          if (saved && [...sortModeEl.options].some((opt) => opt.value === saved)) {
+            sortModeEl.value = saved;
+          }
+        } catch (_error) {}
+        renderHabitCards({ preserveScroll: false });
       }
 
       async function updateHabitStatus(button) {
-        if (isPublicDemo) {
-          return;
-        }
+        if (isPublicDemo) return;
         const previousStatus = button.dataset.status || "pending";
         const nextStatus = nextCellStatus(button);
         const habitName = decodeURIComponent(button.dataset.habit || "");
@@ -970,25 +1181,31 @@
           const result = await response.json();
           if (!response.ok || !result.ok) throw new Error(result.error || "保存失败");
           syncLocalHabitStatus(date, habitName, nextStatus);
-          const card = button.closest(".habit-card");
-          refreshHabitCardMetrics(card, habitName);
+          refreshHabitCardMetrics(button.closest(".habit-card"), habitName);
         } catch (error) {
           applyCellState(button, previousStatus);
           throw error;
         } finally {
-          if (button.isConnected) {
-            button.classList.remove("habit-card__cell--saving");
-          }
+          if (button.isConnected) button.classList.remove("habit-card__cell--saving");
         }
       }
+
+      function handleJumpClick(event) {
+        const jump = event.target.closest("[data-jump-habit]");
+        if (!jump) return;
+        const habitName = decodeURIComponent(jump.dataset.jumpHabit || "");
+        if (!habitName) return;
+        scrollToHabit(habitName, { expand: true });
+      }
+
+      habitJumpGridEl.addEventListener("click", handleJumpClick);
+      if (habitDockEl) habitDockEl.addEventListener("click", handleJumpClick);
 
       habitListEl.addEventListener("click", async (event) => {
         const cell = event.target.closest(".habit-card__cell");
         if (cell) {
           event.stopPropagation();
-          if (isPublicDemo) {
-            return;
-          }
+          if (isPublicDemo) return;
           try {
             await updateHabitStatus(cell);
           } catch (error) {
@@ -1001,11 +1218,9 @@
         if (!toggle) return;
         const habitName = decodeURIComponent(toggle.dataset.toggleCard || "");
         if (!habitName) return;
-        if (expandedHabits.has(habitName)) {
-          expandedHabits.delete(habitName);
-        } else {
-          expandedHabits.add(habitName);
-        }
+        if (expandedHabits.has(habitName)) expandedHabits.delete(habitName);
+        else expandedHabits.add(habitName);
+        activeJumpName = habitName;
         renderHabitCards();
       });
 
@@ -1015,7 +1230,10 @@
         const currentIndex = months.indexOf(selectedMonthKey);
         if (currentIndex > 0) {
           selectedMonthKey = months[currentIndex - 1];
-          renderHabitCards();
+          expandedHabits.clear();
+          activeJumpName = "";
+          renderHabitCards({ preserveScroll: false });
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }
       });
 
@@ -1025,12 +1243,18 @@
         const currentIndex = months.indexOf(selectedMonthKey);
         if (currentIndex >= 0 && currentIndex < months.length - 1) {
           selectedMonthKey = months[currentIndex + 1];
-          renderHabitCards();
+          expandedHabits.clear();
+          activeJumpName = "";
+          renderHabitCards({ preserveScroll: false });
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }
       });
 
       sortModeEl.addEventListener("change", () => {
-        renderHabitCards();
+        try {
+          localStorage.setItem(SORT_KEY, sortModeEl.value);
+        } catch (_error) {}
+        renderHabitCards({ preserveScroll: false });
       });
 
       const reportOpenEl = app.querySelector("#habit-report-open");
@@ -1038,15 +1262,12 @@
         reportOpenEl.addEventListener("click", () => {
           const month = selectedMonthKey || new Date().toISOString().slice(0, 7);
           const url = `/habit-report.html?month=${encodeURIComponent(month)}`;
-          if (window.top && window.top !== window) {
-            window.top.location.href = url;
-          } else {
-            window.location.href = url;
-          }
+          if (window.top && window.top !== window) window.top.location.href = url;
+          else window.location.href = url;
         });
       }
 
-      loadHabitCalendar().catch(error => {
+      loadHabitCalendar().catch((error) => {
         habitListEl.innerHTML = `<div class="habit-list__empty">习惯追踪加载失败：${error.message}</div>`;
       });
     })();
