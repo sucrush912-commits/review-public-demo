@@ -15,5 +15,7 @@
 
 说明
 - 这是界面演示，数据均为示例，不会连接苹果提醒事项、日历或作者电脑上的真实复盘。
+- 公网地址（Vercel）：https://review-public-demo.vercel.app/
 - 若 GitHub 能打开，也可访问：
   https://sucrush912-commits.github.io/review-public-demo/
+

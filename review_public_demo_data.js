@@ -240,6 +240,148 @@
     };
   }
 
+  function mondayOf(day) {
+    const date = new Date(`${day}T12:00:00`);
+    const weekday = date.getDay();
+    const offset = weekday === 0 ? -6 : 1 - weekday;
+    date.setDate(date.getDate() + offset);
+    return iso(date);
+  }
+
+  function weekDaysFrom(weekStart) {
+    return Array.from({ length: 7 }, (_, index) => shiftDay(weekStart, index));
+  }
+
+  function createPublishWeekReport(weekStart) {
+    const weekDays = weekDaysFrom(weekStart);
+    const weekEnd = weekDays[6];
+    const rows = [
+      { key: "twitter", label: "推特", weeklyTarget: 7, role: "primary", recorded: 5, scheduled: 0, manual: 0, total: 5, gap: 2 },
+      { key: "youtube", label: "YouTube", weeklyTarget: 3, role: "channel", recorded: 1, scheduled: 1, manual: 0, total: 2, gap: 1 },
+      { key: "threads", label: "Threads", weeklyTarget: 3, role: "channel", recorded: 2, scheduled: 0, manual: 0, total: 2, gap: 1 },
+      { key: "wechat", label: "公众号文章", weeklyTarget: 2, role: "wechat", recorded: 1, scheduled: 0, manual: 0, total: 1, gap: 1 },
+      { key: "moments", label: "朋友圈", weeklyTarget: 7, role: "moments", recorded: 6, scheduled: 0, manual: 0, total: 6, gap: 1 },
+      { key: "douyin", label: "抖音", weeklyTarget: 0, role: "archived", recorded: 0, scheduled: 0, manual: 0, total: 0, gap: 0 }
+    ];
+    const dayDetails = {};
+    weekDays.forEach((day, index) => {
+      const lines = [];
+      if (index % 2 === 0) lines.push("推特：已发 1（示例）");
+      if (index % 3 === 0) lines.push("朋友圈：已发 1（示例）");
+      if (index === 1) lines.push("公众号文章：已发 1（示例）");
+      if (index === 3) lines.push("YouTube：已定时 1（示例）");
+      dayDetails[day] = {
+        platforms: {},
+        diaryLines: lines,
+        snippet: lines.length ? "示例发布节奏（非真实数据）" : "",
+        hasData: lines.length > 0,
+        stickerCount: 0,
+        recordVideoCount: index === 2 ? 1 : 0
+      };
+    });
+    return {
+      weekStart,
+      weekEnd,
+      weekDays,
+      rows,
+      dayDetails,
+      stickerByDay: {},
+      recordVideoByDay: { [weekDays[2]]: 1 },
+      strategyNote: "展示版示例策略：主做推特；YouTube / Threads 作出海配套；公众号只写文章（目标 2）；贴图已停做。",
+      kpi: {
+        twitter: 5,
+        twitterTarget: 7,
+        channelGroup: 4,
+        channelScheduled: 1,
+        channelTarget: 4,
+        wechat: 1,
+        wechatTarget: 2,
+        wechatSticker: 0,
+        wechatStickerTarget: 0,
+        wechatStickerDailyTarget: 0,
+        wechatStickerGap: 0,
+        syncGroup: 4,
+        syncScheduled: 1,
+        syncTarget: 4,
+        allExceptMoments: 10,
+        allTarget: 13,
+        moments: 6,
+        momentsTarget: 7,
+        grandTotal: 16,
+        recordVideo: 1
+      },
+      manualAdjustments: {}
+    };
+  }
+
+  function createPublishMonthData(month) {
+    const [year, monthNum] = month.split("-").map(Number);
+    const first = new Date(year, monthNum - 1, 1);
+    const cursor = new Date(first);
+    while (cursor.getDay() !== 1) cursor.setDate(cursor.getDate() - 1);
+    const weeks = [];
+    for (let index = 0; index < 5; index += 1) {
+      const weekStart = iso(cursor);
+      const report = createPublishWeekReport(weekStart);
+      weeks.push({
+        weekIndex: index + 1,
+        weekStart,
+        weekEnd: report.weekEnd,
+        kpi: report.kpi,
+        rows: report.rows
+      });
+      cursor.setDate(cursor.getDate() + 7);
+    }
+    return {
+      month,
+      weeks,
+      grandTotal: weeks.reduce((sum, week) => sum + (week.kpi.grandTotal || 0), 0)
+    };
+  }
+
+  function createTimelineWeekReport(weekStart) {
+    const weekDays = weekDaysFrom(weekStart);
+    const weekEnd = weekDays[6];
+    const dayDetails = {};
+    weekDays.forEach((day, index) => {
+      dayDetails[day] = {
+        duration: index % 2 === 0 ? "1h 20m" : "40m",
+        blockCount: index % 2 === 0 ? 2 : 1,
+        completedLines: index === 0
+          ? ["完成事项：整理展示版说明", "成功日记：把本地系统收成可看的产品形态"]
+          : ["完成事项：推进主线小步迭代"],
+        timelineLines: index % 2 === 0
+          ? ["09:30-10:20 晨间梳理今日主线", "19:30-20:40 写今日复盘"]
+          : ["15:10-16:00 复查 Todo 承接逻辑"],
+        snippet: "示例时间块（非真实数据）"
+      };
+    });
+    return {
+      weekStart,
+      weekEnd,
+      weekDays,
+      kpi: {
+        totalMinutes: 420,
+        totalDuration: "7h",
+        blockCount: 11,
+        activeDays: 5,
+        completedItems: 18
+      },
+      byTitle: [
+        { label: "优化复盘面板结构", minutes: 180, duration: "3h", percent: "43%", blocks: 3, noteHighlights: ["展示版"] },
+        { label: "写今日复盘并沉淀成果物", minutes: 120, duration: "2h", percent: "29%", blocks: 2, noteHighlights: [] },
+        { label: "晨间梳理今日主线", minutes: 80, duration: "1h 20m", percent: "19%", blocks: 2, noteHighlights: [] },
+        { label: "复查 Todo 承接逻辑", minutes: 40, duration: "40m", percent: "10%", blocks: 1, noteHighlights: [] }
+      ],
+      byCalendar: [],
+      noteSummaries: [],
+      dataSources: ["demo"],
+      daily: {},
+      dayDetails,
+      summaryMarkdown: "本周共记录 **7h**，覆盖 **5** 天。\n精力最集中的一天是示例数据中的主线推进日。\n\n时间主要花在：\n- **优化复盘面板结构**：3h\n- **写今日复盘并沉淀成果物**：2h\n\n说明：这是公网展示版的示例汇总，不是作者真实时间轴。"
+    };
+  }
+
   const today = iso(new Date());
   const demoPayload = {
     reviewState: createReviewState(today),
@@ -309,6 +451,38 @@
       return responseJSON({ ok: true, data: clone(demoPayload.todoHub.data), completed: clone(demoPayload.todoHub.completed) });
     }
 
+    if (path === "/api/publish-week") {
+      const weekStart = mondayOf(url.searchParams.get("weekStart") || today);
+      return responseJSON({
+        ok: true,
+        weekStart,
+        report: createPublishWeekReport(weekStart),
+        markdownPath: ""
+      });
+    }
+
+    if (path === "/api/publish-month") {
+      const month = (url.searchParams.get("month") || today.slice(0, 7));
+      return responseJSON({ ok: true, data: createPublishMonthData(month) });
+    }
+
+    if (path === "/api/timeline-week") {
+      const weekStart = mondayOf(url.searchParams.get("weekStart") || today);
+      return responseJSON({ ok: true, weekStart, report: createTimelineWeekReport(weekStart) });
+    }
+
+    if (path === "/api/custom-habits") {
+      return responseJSON({ ok: true, habits: ["背单词", "练习口语"] });
+    }
+
+    if (path === "/api/local-token" || path === "/api/server-info") {
+      return responseJSON({
+        ok: true,
+        demo: true,
+        message: "公网展示版：示例数据，不连接作者电脑。"
+      });
+    }
+
     if (
       path === "/api/todo-hub/reminder-complete" ||
       path === "/api/todo-hub/reminder-delete" ||
@@ -318,7 +492,9 @@
       path === "/api/save-calendar" ||
       path === "/api/save-all" ||
       path === "/api/save-state" ||
-      path === "/api/rollover-daily-habits"
+      path === "/api/rollover-daily-habits" ||
+      path === "/api/publish-week/manual" ||
+      path === "/api/custom-habits/add"
     ) {
       const body = parseBody(init);
       return responseJSON({
@@ -328,6 +504,14 @@
         request: body,
         message: "展示版仅供查看，不连接提醒事项、苹果日历、Obsidian 或本地状态文件。"
       });
+    }
+
+    // 其余 /api/* 一律返回 JSON，避免 Vercel 404 HTML 把页面刷成报错墙
+    if (path.startsWith("/api/")) {
+      return responseJSON({
+        ok: false,
+        error: "展示版未提供此接口（只读示例模式）"
+      }, 404);
     }
 
     if (originalFetch) {
